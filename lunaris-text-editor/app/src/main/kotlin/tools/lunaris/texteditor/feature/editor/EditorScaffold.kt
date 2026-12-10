@@ -57,6 +57,8 @@ internal fun EditorScaffold(
     fontSizeSp: Float,
     lineSpacingExtra: Int,
     monospace: Boolean,
+    autoIndent: Boolean,
+    inputType: Int,
     canUndo: Boolean,
     canRedo: Boolean,
     onRequestClose: (String) -> Unit,
@@ -211,6 +213,10 @@ internal fun EditorScaffold(
                     onGotoConsumed = viewModel::consumeGoToLine,
                     gotoOffset = state.pendingGoToOffset,
                     onGotoOffsetConsumed = viewModel::consumeGoToOffset,
+                    documentKey = state.activeTabId,
+                    autoIndent = autoIndent,
+                    inputType = inputType,
+                    onReleaseCaret = viewModel::holdCaret,
                 )
                 if (showAccessory) {
                     AccessoryBar(

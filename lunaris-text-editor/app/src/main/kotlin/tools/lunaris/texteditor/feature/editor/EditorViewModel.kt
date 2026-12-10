@@ -247,6 +247,9 @@ class EditorViewModel @Inject constructor(
 
     fun consumeGoToOffset() = _state.update { it.copy(pendingGoToOffset = null) }
 
+    /** Keeps the caret while the editor view is away, so it lands there again on return. */
+    fun holdCaret(offset: Int) = _state.update { it.copy(pendingGoToOffset = offset) }
+
     /** Saves tab [tabId] (the active tab when null or gone) to [ref]. */
     fun save(ref: FileRef, tabId: String? = null) {
         val target = docs.value.sessions.firstOrNull { it.id == tabId } ?: docs.value.active ?: return

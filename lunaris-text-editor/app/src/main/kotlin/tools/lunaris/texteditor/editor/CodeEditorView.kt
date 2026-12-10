@@ -41,9 +41,16 @@ fun CodeEditorView(
     onGotoConsumed: () -> Unit = {},
     gotoOffset: Int? = null,
     onGotoOffsetConsumed: () -> Unit = {},
+    /** Identifies the document shown: a new one always reloads, even with the same text. */
+    documentKey: String? = null,
+    autoIndent: Boolean = true,
+    inputType: Int? = null,
+    /** Caret offset when the view goes away (Settings, rotation), to put it back on return. */
+    onReleaseCaret: (Int) -> Unit = {},
 ) {
     val holder = remember { EditorBinding() }
     holder.callback = onTextChange
+    holder.onReleaseCaret = onReleaseCaret
 
     // Grammars load in the background at startup: plain text until they're in.
     val grammarsReady by TextMateBootstrap.grammarsReady.collectAsState()
@@ -68,6 +75,11 @@ fun CodeEditorView(
                 holder.appliedMono = monospace
                 editor.setText(text)
                 holder.lastKnownText = text
+                holder.appliedDocumentKey = documentKey
+                editor.props.autoIndent = autoIndent
+                holder.appliedAutoIndent = autoIndent
+                inputType?.let { editor.inputType = it }
+                holder.appliedInputType = inputType
                 editor.subscribeEvent(ContentChangeEvent::class.java) { _, _ ->
                     val current = editor.text.toString()
                     holder.lastKnownText = current
@@ -85,9 +97,21 @@ fun CodeEditorView(
             }
         },
         update = { editor ->
-            if (text != holder.lastKnownText) {
+            // A different tab with identical text still needs its own (empty) undo history.
+            if (text != holder.lastKnownText || documentKey != holder.appliedDocumentKey) {
                 holder.lastKnownText = text
+                holder.appliedDocumentKey = documentKey
                 editor.setText(text)
+            }
+            if (autoIndent != holder.appliedAutoIndent) {
+                editor.props.autoIndent = autoIndent
+                holder.appliedAutoIndent = autoIndent
+            }
+            if (inputType != null && inputType != holder.appliedInputType) {
+                editor.inputType = inputType
+                holder.appliedInputType = inputType
+                editor.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                    ?.restartInput(editor)
             }
             if (themeId != holder.appliedTheme) {
                 applyTheme(editor, themeId)
@@ -141,6 +165,7 @@ fun CodeEditorView(
             }
         },
         onRelease = { editor ->
+            holder.onReleaseCaret?.invoke(controller.cursorOffset())
             controller.unbind()
             editor.release()
         },
@@ -163,7 +188,11 @@ private fun applyLanguage(editor: CodeEditor, scopeName: String?) {
 
 private class EditorBinding {
     var callback: ((String) -> Unit)? = null
+    var onReleaseCaret: ((Int) -> Unit)? = null
     var lastKnownText: String = ""
+    var appliedDocumentKey: String? = null
+    var appliedAutoIndent: Boolean? = null
+    var appliedInputType: Int? = null
     var appliedScope: String? = null
     var appliedTheme: String? = null
     var appliedWrap: Boolean? = null

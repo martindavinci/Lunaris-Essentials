@@ -182,7 +182,7 @@ fun EditorScreen(
     // redo, paste, load all flow through state.text). Drives the toolbar's enabled state.
     var canUndo by remember { mutableStateOf(false) }
     var canRedo by remember { mutableStateOf(false) }
-    LaunchedEffect(state.text) {
+    LaunchedEffect(state.text, state.activeTabId) {
         canUndo = editorController.canUndo()
         canRedo = editorController.canRedo()
     }
@@ -317,6 +317,11 @@ fun EditorScreen(
     BackHandler(enabled = hasUnsaved && drawerState.isClosed && searchSession == null) {
         showExitConfirm = true
     }
+    // "Back key undoes edits": declared last so it comes before the exit guard while there's
+    // something to undo.
+    BackHandler(enabled = viewSettings.undoWithBack && canUndo && !state.readOnly && drawerState.isClosed && searchSession == null) {
+        editorController.undo()
+    }
 
     // Hoisted so both the top-bar shortcuts (Search/Save), the bottom toolbar, and the action
     // sheet route through one handler.
@@ -378,6 +383,8 @@ fun EditorScreen(
         fontSizeSp = viewSettings.fontSizeSp.toFloat(),
         lineSpacingExtra = viewSettings.lineSpacingExtra,
         monospace = viewSettings.monospace,
+        autoIndent = viewSettings.autoIndent,
+        inputType = tools.lunaris.texteditor.editor.KeyboardInput.inputType(viewSettings.suggestions, viewSettings.autoCaps),
         canUndo = canUndo,
         canRedo = canRedo,
         onRequestClose = requestClose,
