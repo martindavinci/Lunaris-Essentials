@@ -13,7 +13,9 @@ class SyntaxResolver @Inject constructor(
     ): String? = when (selection) {
         SyntaxSelection.None -> null
         is SyntaxSelection.Explicit -> catalog.findById(selection.languageId)?.scopeName
-        SyntaxSelection.Auto -> fileName?.substringAfterLast('.', "")
+        // A name without an extension ("Makefile", "Dockerfile") is looked up whole.
+        SyntaxSelection.Auto -> fileName
+            ?.let { name -> name.substringAfterLast('.', "").ifEmpty { name } }
             ?.takeIf { it.isNotEmpty() }
             ?.let { ext ->
                 associations[ext.lowercase()]?.let { catalog.findById(it)?.scopeName }

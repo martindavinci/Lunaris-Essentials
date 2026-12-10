@@ -1,6 +1,8 @@
 package tools.lunaris.texteditor.tts
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
@@ -20,6 +22,11 @@ class DocumentSpeaker @Inject constructor(
 
     override var onSegmentDone: ((String) -> Unit)? = null
     override var onUnavailable: (() -> Unit)? = null
+    override var onReady: (() -> Unit)? = null
+
+    // TTS reports progress on its own binder thread; the reader's state lives on the main thread.
+    private val main = Handler(Looper.getMainLooper())
+    private var requestedVoiceId: String? = null        // chosen before the engine was ready
 
     private var settled = false
     private var usable = false
@@ -28,28 +35,45 @@ class DocumentSpeaker @Inject constructor(
     private var lastChunkId: String? = null             // last chunk of the current segment
 
     private val tts = TextToSpeech(context) { status ->
+        main.post { onInit(status) }
+    }.apply {
+        setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {}
+            override fun onDone(utteranceId: String?) {
+                main.post {
+                    if (utteranceId != null && utteranceId == lastChunkId) {
+                        currentSegmentId?.let { onSegmentDone?.invoke(it) }
+                    }
+                }
+            }
+            @Suppress("OVERRIDE_DEPRECATION")
+            override fun onError(utteranceId: String?) = onError(utteranceId, TextToSpeech.ERROR)
+            override fun onError(utteranceId: String?, errorCode: Int) {
+                Log.w(TAG, "onError code=$errorCode")
+                // A failed chunk of the segment being read would leave reading stuck in silence.
+                main.post { if (utteranceId != null && utteranceId.substringBefore('#') == currentSegmentId) fail() }
+            }
+        })
+    }
+
+    private fun onInit(status: Int) {
         settled = true
         usable = status == TextToSpeech.SUCCESS && selectDefaultVoice()
+        if (usable) applyVoice(requestedVoiceId)
         val queued = pending
         pending = null
         when {
             usable && queued != null -> enqueue(queued.first, queued.second)
             !usable && queued != null -> onUnavailable?.invoke()
         }
-    }.apply {
-        setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) {
-                if (utteranceId != null && utteranceId == lastChunkId) {
-                    currentSegmentId?.let { onSegmentDone?.invoke(it) }
-                }
-            }
-            @Suppress("OVERRIDE_DEPRECATION")
-            override fun onError(utteranceId: String?) {}
-            override fun onError(utteranceId: String?, errorCode: Int) {
-                Log.w(TAG, "onError code=$errorCode")
-            }
-        })
+        if (usable) onReady?.invoke()
+    }
+
+    private fun fail() {
+        currentSegmentId = null
+        lastChunkId = null
+        tts.stop()
+        onUnavailable?.invoke()
     }
 
     override fun speak(text: String, utteranceId: String) {
@@ -70,6 +94,11 @@ class DocumentSpeaker @Inject constructor(
     override fun setRate(rate: Float) { tts.setSpeechRate(rate) }
 
     override fun setVoice(voiceId: String?) {
+        requestedVoiceId = voiceId
+        if (usable) applyVoice(voiceId)
+    }
+
+    private fun applyVoice(voiceId: String?) {
         val voice = voiceId?.let { id -> tts.voices?.firstOrNull { it.name == id } }
         if (voice != null) tts.voice = voice
     }
@@ -83,6 +112,8 @@ class DocumentSpeaker @Inject constructor(
         pending = null
         onSegmentDone = null
         onUnavailable = null
+        onReady = null
+        main.removeCallbacksAndMessages(null)
         tts.stop()
         tts.shutdown()
     }
@@ -103,7 +134,12 @@ class DocumentSpeaker @Inject constructor(
         chunks.forEachIndexed { i, part ->
             val mode = if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
             val r = tts.speak(part, mode, null, "$segmentId#$i")
-            if (r != TextToSpeech.SUCCESS) Log.w(TAG, "chunk $i speak() returned $r")
+            if (r != TextToSpeech.SUCCESS) {
+                // The engine is gone (killed or updated): say so instead of waiting forever.
+                Log.w(TAG, "chunk $i speak() returned $r")
+                fail()
+                return
+            }
         }
     }
 

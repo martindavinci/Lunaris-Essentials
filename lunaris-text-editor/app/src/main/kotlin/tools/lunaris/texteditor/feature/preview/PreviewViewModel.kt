@@ -32,7 +32,17 @@ class PreviewViewModel @Inject constructor(
     private val ttsPrefs: TtsPrefsStore,
 ) : ViewModel() {
 
-    init { reader.onUnavailable = { _message.value = R.string.preview_tts_unavailable } }
+    // Voice-list labels, kept to rebuild the list once the engine has loaded its voices.
+    private var voiceLabels: Pair<String, String>? = null
+
+    init {
+        reader.onUnavailable = { _message.value = R.string.preview_tts_unavailable }
+        reader.onVoicesReady = { voiceLabels?.let { (offline, network) -> refreshVoices(offline, network) } }
+    }
+
+    private fun refreshVoices(offlineLabel: String, networkLabel: String) {
+        _voiceGroups.value = VoiceCatalog.group(reader.voices(), offlineLabel, networkLabel)
+    }
 
     val title: String get() = holder.request?.title ?: ""
 
@@ -72,7 +82,8 @@ class PreviewViewModel @Inject constructor(
         val segs = DocumentSegmenter.segment(text, style)
         _readingText.value = text
         _segments.value = segs
-        _voiceGroups.value = VoiceCatalog.group(reader.voices(), offlineLabel, networkLabel)
+        voiceLabels = offlineLabel to networkLabel
+        refreshVoices(offlineLabel, networkLabel)
         viewModelScope.launch {
             val rate = ttsPrefs.ttsRate().first()
             val voiceId = ttsPrefs.ttsVoiceId().first()

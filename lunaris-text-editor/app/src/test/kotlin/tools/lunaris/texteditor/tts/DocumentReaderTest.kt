@@ -15,6 +15,7 @@ private class FakeSpeechEngine : SpeechEngine {
     var stopCount = 0
     override var onSegmentDone: ((String) -> Unit)? = null
     override var onUnavailable: (() -> Unit)? = null
+    override var onReady: (() -> Unit)? = null
     override fun speak(text: String, utteranceId: String) { spoken.add(text to utteranceId) }
     override fun stop() { stopCount++ }
     override fun setRate(rate: Float) { rateValue = rate }
@@ -96,5 +97,12 @@ class DocumentReaderTest {
         engine.complete("0")                // stale id from the flushed segment 0
         assertThat(reader.state.value.index).isEqualTo(1)     // did not advance
         assertThat(engine.spoken.size).isEqualTo(sizeAfterNext) // did not re-speak
+    }
+
+    @Test fun engineReady_tellsTheVoiceList() {
+        var told = 0
+        reader.onVoicesReady = { told++ }
+        engine.onReady?.invoke()
+        assertThat(told).isEqualTo(1)
     }
 }

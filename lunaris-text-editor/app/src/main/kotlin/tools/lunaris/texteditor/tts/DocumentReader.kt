@@ -15,6 +15,9 @@ class DocumentReader @Inject constructor(private val engine: SpeechEngine) {
     /** Invoked when playback can't start (no engine/voice). */
     var onUnavailable: (() -> Unit)? = null
 
+    /** Invoked when the engine is ready and [voices] lists them all. */
+    var onVoicesReady: (() -> Unit)? = null
+
     /** Available device voices from the underlying engine. */
     fun voices(): List<VoiceInfo> = engine.voices()
 
@@ -26,6 +29,7 @@ class DocumentReader @Inject constructor(private val engine: SpeechEngine) {
             _state.value = ReaderState()
             onUnavailable?.invoke()
         }
+        engine.onReady = { onVoicesReady?.invoke() }
     }
 
     fun start(segments: List<String>, rate: Float, voiceId: String?) {

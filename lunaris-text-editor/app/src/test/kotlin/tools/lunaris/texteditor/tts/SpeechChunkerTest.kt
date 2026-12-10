@@ -35,4 +35,11 @@ class SpeechChunkerTest {
         val text = "a".repeat(100)
         assertThat(SpeechChunker.chunk(text, 100)).containsExactly(text)
     }
+
+    @Test fun hardCut_neverSplitsASurrogatePair() {
+        val text = "ab\uD83D\uDE00cd"
+        val parts = SpeechChunker.chunk(text, 3)
+        assertThat(parts.joinToString("")).isEqualTo(text)
+        parts.forEach { assertThat(Character.isHighSurrogate(it.last())).isFalse() }
+    }
 }

@@ -12,6 +12,8 @@ interface SpeechEngine {
     fun shutdown()
     var onSegmentDone: ((String) -> Unit)?
     var onUnavailable: (() -> Unit)?
+    /** Fires once the engine is set up: [voices] is complete from then on. */
+    var onReady: (() -> Unit)?
 }
 
 /** Immutable snapshot driving the reading UI. */

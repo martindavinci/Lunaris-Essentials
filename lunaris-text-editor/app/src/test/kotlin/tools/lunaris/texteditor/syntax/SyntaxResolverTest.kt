@@ -9,6 +9,7 @@ class SyntaxResolverTest {
         listOf(
             LanguageDefinition("plaintext", "Plain text", null, null, listOf("txt")),
             LanguageDefinition("python", "Python", "source.python", "grammars/python.json", listOf("py")),
+            LanguageDefinition("make", "Makefile", "source.makefile", "grammars/make.json", listOf("mk", "makefile")),
         )
     )
     private val resolver = SyntaxResolver(catalog)
@@ -16,6 +17,12 @@ class SyntaxResolverTest {
     @Test
     fun auto_resolvesByExtension() {
         assertThat(resolver.resolveScope(SyntaxSelection.Auto, "main.py")).isEqualTo("source.python")
+    }
+
+    @Test
+    fun auto_fileNamedLikeItsLanguage_resolvesByName() {
+        assertThat(resolver.resolveScope(SyntaxSelection.Auto, "Makefile")).isEqualTo("source.makefile")
+        assertThat(resolver.resolveScope(SyntaxSelection.Auto, "README")).isNull()
     }
 
     @Test
@@ -42,6 +49,6 @@ class SyntaxResolverTest {
 
     @Test
     fun auto_fileWithoutExtension_isPlain() {
-        assertThat(resolver.resolveScope(SyntaxSelection.Auto, "Makefile")).isNull()
+        assertThat(resolver.resolveScope(SyntaxSelection.Auto, "LICENSE")).isNull()
     }
 }

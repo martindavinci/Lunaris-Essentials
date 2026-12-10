@@ -19,6 +19,8 @@ object SpeechChunker {
                 // Back up to the last space/newline in the window so words stay intact.
                 val ws = maxOf(text.lastIndexOf(' ', end - 1), text.lastIndexOf('\n', end - 1))
                 if (ws > start) end = ws + 1
+                // A hard cut must not split an emoji (or any surrogate pair) in two.
+                else if (end - 1 > start && Character.isHighSurrogate(text[end - 1])) end--
             }
             out.add(text.substring(start, end))
             start = end
