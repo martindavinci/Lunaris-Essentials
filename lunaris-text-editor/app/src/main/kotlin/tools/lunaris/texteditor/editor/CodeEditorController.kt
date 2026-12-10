@@ -1,6 +1,7 @@
 package tools.lunaris.texteditor.editor
 
 import io.github.rosemoe.sora.widget.CodeEditor
+import tools.lunaris.texteditor.edit.ChangedSpan
 
 /**
  * Imperative bridge from Compose to the live Sora [CodeEditor]. Bound while the editor view
@@ -55,6 +56,17 @@ class CodeEditorController {
     fun canRedo(): Boolean = editor?.canRedo() ?: false
 
     fun insertAtCursor(text: String) { editor?.insertText(text, text.length) }
+
+    /**
+     * Turns the document into [newText] with one edit on the changed span, so undo can take it
+     * back. Returns false when no editor is bound and nothing was changed.
+     */
+    fun replaceText(newText: String): Boolean {
+        val e = editor ?: return false
+        val span = ChangedSpan.between(e.text.toString(), newText) ?: return true
+        e.text.replace(span.start, span.oldEnd, span.replacement)
+        return true
+    }
     fun undo() { editor?.undo() }
     fun redo() { editor?.redo() }
     fun selectAll() { editor?.selectAll() }

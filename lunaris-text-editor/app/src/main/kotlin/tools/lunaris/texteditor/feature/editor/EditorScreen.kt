@@ -292,7 +292,7 @@ fun EditorScreen(
         val t = state.text
         val nt = if (increase) Indenter.increase(t, sel.first, sel.last, viewSettings.indentUnit)
                  else Indenter.decrease(t, sel.first, sel.last, viewSettings.indentUnit)
-        if (nt != t) viewModel.onContentChanged(nt)
+        if (nt != t) applyText(editorController, viewModel, nt)
     }
 
     // Back / ESC handling, most specific first (a later BackHandler wins when several are enabled):

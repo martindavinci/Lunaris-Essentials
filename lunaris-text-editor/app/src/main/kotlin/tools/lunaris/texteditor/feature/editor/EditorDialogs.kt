@@ -39,12 +39,12 @@ fun EditorDialogs(
                 val sel = controller.selection()
                 val m = searchEngine.findNext(state.text, q, sel.first, o)
                 if (m != null && m.start == sel.first && m.end == sel.last) {
-                    viewModel.onContentChanged(state.text.replaceRange(m.start, m.end, r))
+                    applyText(controller, viewModel, state.text.replaceRange(m.start, m.end, r))
                 } else m?.let { controller.selectRange(it.start, it.end) }
             },
             onReplaceAll = { q, r, o ->
                 val res = searchEngine.replaceAll(state.text, q, r, o)
-                if (res.count > 0) viewModel.onContentChanged(res.text)
+                if (res.count > 0) applyText(controller, viewModel, res.text)
             },
             onDismiss = onDismiss,
         )
@@ -63,4 +63,12 @@ fun EditorDialogs(
                 onDismiss = onDismiss,
             )
     }
+}
+
+/**
+ * Applies a whole-text change through the editor so it lands on the undo stack; the editor's
+ * change event then updates the ViewModel. Without a bound editor the ViewModel takes it directly.
+ */
+fun applyText(controller: CodeEditorController, viewModel: EditorViewModel, newText: String) {
+    if (!controller.replaceText(newText)) viewModel.onContentChanged(newText)
 }
