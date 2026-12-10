@@ -22,8 +22,8 @@ class CodeEditorController {
     fun selectRange(start: Int, end: Int) {
         val e = editor ?: return
         val idx = e.text.indexer
-        val s = idx.getCharPosition(start)
-        val t = idx.getCharPosition(end)
+        val s = idx.getCharPosition(start.coerceIn(0, e.text.length))
+        val t = idx.getCharPosition(end.coerceIn(0, e.text.length))
         e.setSelectionRegion(s.line, s.column, t.line, t.column)
         e.ensureSelectionVisible()
     }
@@ -55,35 +55,46 @@ class CodeEditorController {
     fun canUndo(): Boolean = editor?.canUndo() ?: false
     fun canRedo(): Boolean = editor?.canRedo() ?: false
 
-    fun insertAtCursor(text: String) { editor?.insertText(text, text.length) }
+    // sora's editable flag only stops the keyboard: every programmatic edit checks it here.
+    private fun writable(): CodeEditor? = editor?.takeIf { it.isEditable }
+
+    fun insertAtCursor(text: String) { writable()?.insertText(text, text.length) }
 
     /**
      * Turns the document into [newText] with one edit on the changed span, so undo can take it
-     * back. Returns false when no editor is bound and nothing was changed.
+     * back. Returns false when no editor is bound and nothing was changed; a read-only editor
+     * keeps its text.
      */
     fun replaceText(newText: String): Boolean {
         val e = editor ?: return false
+        if (!e.isEditable) return true
         val span = ChangedSpan.between(e.text.toString(), newText) ?: return true
         e.text.replace(span.start, span.oldEnd, span.replacement)
         return true
     }
-    fun undo() { editor?.undo() }
-    fun redo() { editor?.redo() }
+    fun undo() { writable()?.undo() }
+    fun redo() { writable()?.redo() }
     fun selectAll() { editor?.selectAll() }
-    fun cut() { editor?.cutText() }
+    fun cut() { writable()?.cutText() }
     fun copy() { editor?.copyText() }
 
     // Select mode: anchor the selection at the caret, then extend from that anchor as the
-    // cursor arrows are tapped.
+    // cursor arrows are tapped. If the selection was changed some other way (a tap, an edit,
+    // another tab) the anchor starts again from the caret.
     private var selAnchor = 0
     private var selActive = 0
-    fun beginSelect() { selAnchor = cursorOffset(); selActive = selAnchor }
+    private var selShown = 0..0
+    fun beginSelect() {
+        selAnchor = cursorOffset(); selActive = selAnchor; selShown = selAnchor..selAnchor
+    }
     fun extendSelection(delta: Int) {
         val e = editor ?: return
+        if (selection() != selShown) beginSelect()
         selActive = (selActive + delta).coerceIn(0, e.text.length)
-        selectRange(minOf(selAnchor, selActive), maxOf(selAnchor, selActive))
+        selShown = minOf(selAnchor, selActive)..maxOf(selAnchor, selActive)
+        selectRange(selShown.first, selShown.last)
     }
-    fun paste() { editor?.pasteText() }
+    fun paste() { writable()?.pasteText() }
     fun setWordWrap(enabled: Boolean) { editor?.setWordwrap(enabled) }
     fun setReadOnly(readOnly: Boolean) { editor?.setEditable(!readOnly) }
 }

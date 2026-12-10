@@ -50,4 +50,25 @@ class SearchEngineTest {
     @Test fun invalidRegex_findsNothing_doesNotThrow() {
         assertThat(engine.findNext("abc", "(", 0, opts.copy(regex = true))).isNull()
     }
+
+    private val rx = opts.copy(regex = true)
+
+    @Test fun findNext_movesPastEmptyMatchAtOffset() {
+        assertThat(engine.findNext("a\nb\nc", "^", 0, rx)).isEqualTo(MatchRange(2, 2))
+        assertThat(engine.findNext("a\nb\nc", "^", 2, rx)).isEqualTo(MatchRange(4, 4))
+    }
+    @Test fun findPrevious_movesPastEmptyMatchAtOffset() {
+        assertThat(engine.findPrevious("a\nb\nc", "^", 4, rx)).isEqualTo(MatchRange(2, 2))
+    }
+    @Test fun anchorsMatchEveryLine() {
+        assertThat(engine.replaceAll("  a\n  b", "^\\s+", "", rx).text).isEqualTo("a\nb")
+    }
+    @Test fun replaceMatch_substitutesGroupsInRegexMode() {
+        val m = engine.findNext("foo@bar", "(\\w+)@", 0, rx)!!
+        assertThat(engine.replaceMatch("foo@bar", "(\\w+)@", "\$1#", m, rx)).isEqualTo("foo#bar")
+    }
+    @Test fun replaceMatch_keepsDollarLiteralInPlainMode() {
+        val m = engine.findNext("a b", "a", 0, opts)!!
+        assertThat(engine.replaceMatch("a b", "a", "\$1", m, opts)).isEqualTo("\$1 b")
+    }
 }

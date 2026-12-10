@@ -39,7 +39,7 @@ fun EditorDialogs(
                 val sel = controller.selection()
                 val m = searchEngine.findNext(state.text, q, sel.first, o)
                 if (m != null && m.start == sel.first && m.end == sel.last) {
-                    applyText(controller, viewModel, state.text.replaceRange(m.start, m.end, r))
+                    applyText(controller, viewModel, searchEngine.replaceMatch(state.text, q, r, m, o))
                 } else m?.let { controller.selectRange(it.start, it.end) }
             },
             onReplaceAll = { q, r, o ->
