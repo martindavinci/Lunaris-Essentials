@@ -17,8 +17,9 @@ class MarkdownRenderer @Inject constructor() {
     private val parser: Parser = Parser.builder().extensions(extensions).build()
     // escapeHtml: the preview WebView runs JS (for highlight.js), so neutralize any raw HTML
     // (e.g. <script>) embedded in the Markdown source instead of passing it through.
+    // sanitizeUrls: same reason for link and image targets (javascript: and friends).
     private val renderer: HtmlRenderer =
-        HtmlRenderer.builder().extensions(extensions).escapeHtml(true).build()
+        HtmlRenderer.builder().extensions(extensions).escapeHtml(true).sanitizeUrls(true).build()
     // Text renderer strips all markup to plain prose (used for read-aloud / TTS). Same extensions
     // so tables and task-list items degrade to readable text instead of being dropped.
     private val textRenderer: TextContentRenderer =
@@ -41,13 +42,18 @@ class MarkdownRenderer @Inject constructor() {
     private fun separateTables(markdown: String): String {
         val lines = markdown.split("\n")
         val out = ArrayList<String>(lines.size + 4)
+        var fence: String? = null
         for (i in lines.indices) {
-            if (i + 1 < lines.size && isPipeRow(lines[i]) && isDelimiterRow(lines[i + 1]) &&
-                out.isNotEmpty() && out.last().isNotBlank()
+            val line = lines[i]
+            val marker = FENCE.find(line)?.groupValues?.get(1)
+            if (fence == null && marker != null) fence = marker
+            else if (fence != null && marker != null && marker.startsWith(fence)) fence = null
+            else if (fence == null && i + 1 < lines.size && isPipeRow(line) &&
+                isDelimiterRow(lines[i + 1]) && out.isNotEmpty() && out.last().isNotBlank()
             ) {
                 out.add("")
             }
-            out.add(lines[i])
+            out.add(line)
         }
         return out.joinToString("\n")
     }
@@ -61,6 +67,8 @@ class MarkdownRenderer @Inject constructor() {
 
     private companion object {
         // A table delimiter row: optional pipes around cells of dashes with optional :alignment:.
+        // A code fence opening or closing line (up to 3 spaces of indent).
+        val FENCE = Regex("^ {0,3}(`{3,}|~{3,})")
         val DELIMITER = Regex("^\\|?\\s*:?-{1,}:?\\s*(\\|\\s*:?-{1,}:?\\s*)*\\|?\\s*$")
     }
 }

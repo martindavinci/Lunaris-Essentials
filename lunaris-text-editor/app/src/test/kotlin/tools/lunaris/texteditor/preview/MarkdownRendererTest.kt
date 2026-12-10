@@ -54,4 +54,13 @@ class MarkdownRendererTest {
         assertThat(t).doesNotContain("*")
     }
     @Test fun plainText_empty_isEmpty() { assertThat(renderer.toPlainText("")).isEmpty() }
+
+    @Test fun javascriptLinksAreNotRendered() {
+        assertThat(renderer.toHtml("[tap](javascript:alert(1))")).doesNotContain("javascript:")
+        assertThat(renderer.toHtml("<javascript:alert(1)>")).doesNotContain("href=\"javascript:")
+    }
+    @Test fun tableFixLeavesFencedCodeAlone() {
+        val md = "```\ntext\n| a | b |\n|---|---|\n```"
+        assertThat(renderer.toHtml(md)).contains("<code>text\n| a | b |")
+    }
 }

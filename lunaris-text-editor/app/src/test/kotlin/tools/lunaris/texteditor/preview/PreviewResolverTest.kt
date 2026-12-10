@@ -126,4 +126,17 @@ class PreviewResolverTest {
         assertThat(PreviewResolver.toSpeakableText("main.py", "x", strip, languageHint = "md"))
             .isEqualTo("x")
     }
+
+    @Test fun fileNameCannotBreakOutOfLanguageClass() {
+        val doc = PreviewResolver.toHtmlDocument("x.\"><img src=x onerror=alert(1)>", "code", renderMd)
+        assertThat(doc).doesNotContain("<img")
+        assertThat(doc).doesNotContain("onerror")
+    }
+    @Test fun languageHintCannotBreakOutOfLanguageClass() {
+        val doc = PreviewResolver.toHtmlDocument(null, "code", renderMd, languageHint = "py\"><b>")
+        assertThat(doc).doesNotContain("<b>")
+    }
+    @Test fun ordinaryExtensionStillTagsLanguage() {
+        assertThat(PreviewResolver.toHtmlDocument("a.c++", "x", renderMd)).contains("class=\"language-c++\"")
+    }
 }

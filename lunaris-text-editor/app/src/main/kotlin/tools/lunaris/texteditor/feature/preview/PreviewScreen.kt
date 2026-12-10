@@ -51,7 +51,8 @@ fun PreviewScreen(
     val darkState = remember { mutableStateOf(true) }
     val dark = darkState.value
     val displayTitle = viewModel.title.ifBlank { stringResource(R.string.preview_title) }
-    val html = viewModel.html(dark)
+    // Rendering can be heavy (large Markdown): only redo it when the theme changes.
+    val html = remember(dark) { viewModel.html(dark) }
     val enableJs = !viewModel.isRawHtmlPreview
 
     val readerState by viewModel.readerState.collectAsStateWithLifecycle()
@@ -100,6 +101,8 @@ fun PreviewScreen(
                             settings.blockNetworkLoads = true
                             @Suppress("DEPRECATION")
                             settings.allowFileAccess = false
+                            settings.allowContentAccess = false
+                            webViewClient = PreviewWebClient()
                             keepHolderVisibleToAccessibility()
                             webRef.value = this
                         }
@@ -107,7 +110,15 @@ fun PreviewScreen(
                     update = {
                         it.setBackgroundColor(if (dark) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
                         it.settings.javaScriptEnabled = enableJs
-                        it.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+                        // Reload only for a new document, or every recomposition resets the scroll.
+                        if (it.tag !== html) {
+                            it.tag = html
+                            it.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+                        }
+                    },
+                    onRelease = {
+                        if (webRef.value === it) webRef.value = null
+                        it.destroy()
                     },
                     modifier = Modifier.fillMaxSize(),
                 )

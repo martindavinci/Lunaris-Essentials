@@ -13,8 +13,7 @@ object PreviewResolver {
     ): String {
         // Language comes from the filename extension; when there's none (untitled files), fall back
         // to the explicitly-chosen syntax so a new C++ scratch file still highlights in preview.
-        val fileExt = fileName?.substringAfterLast('.', "")?.lowercase().orEmpty()
-        val ext = fileExt.ifEmpty { languageHint?.lowercase()?.trim().orEmpty() }
+        val ext = extensionOf(fileName, languageHint)
         return when (ext) {
             "md", "markdown" -> wrap(renderMarkdown(text), dark, highlightCss, highlightJs)
             // Raw HTML is shown as-is; in dark mode try a CSS-only color flip (images re-inverted).
@@ -40,9 +39,7 @@ object PreviewResolver {
         stripMarkdown: (String) -> String,
         languageHint: String? = null,
     ): String {
-        val fileExt = fileName?.substringAfterLast('.', "")?.lowercase().orEmpty()
-        val ext = fileExt.ifEmpty { languageHint?.lowercase()?.trim().orEmpty() }
-        return when (ext) {
+        return when (extensionOf(fileName, languageHint)) {
             "md", "markdown" -> stripMarkdown(text)
             else -> text
         }
@@ -58,10 +55,21 @@ object PreviewResolver {
     /** True if the doc renders as raw HTML passthrough (so the WebView must disable JS). Mirrors the
      *  extension resolution in [toHtmlDocument], including the untitled-file [languageHint] fallback. */
     fun isRawHtml(fileName: String?, languageHint: String? = null): Boolean {
+        return extensionOf(fileName, languageHint) in RAW_HTML_EXTS
+    }
+
+    /**
+     * Lowercased extension of [fileName], else the [languageHint]. The file name comes from other
+     * apps' providers and ends up inside an HTML attribute, so anything that isn't a plain
+     * language token is dropped (the document then previews as plain text).
+     */
+    private fun extensionOf(fileName: String?, languageHint: String?): String {
         val fileExt = fileName?.substringAfterLast('.', "")?.lowercase().orEmpty()
         val ext = fileExt.ifEmpty { languageHint?.lowercase()?.trim().orEmpty() }
-        return ext in RAW_HTML_EXTS
+        return if (LANGUAGE_TOKEN.matches(ext)) ext else ""
     }
+
+    private val LANGUAGE_TOKEN = Regex("[a-z0-9+#_-]*")
 
     /**
      * Best-effort dark mode for a raw HTML page. Forces an opaque white base (so inverting yields a
@@ -137,5 +145,5 @@ object PreviewResolver {
             "li.task-list-item input{margin-right:0.5em;}"
 
     private fun escapeHtml(s: String): String =
-        s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 }
