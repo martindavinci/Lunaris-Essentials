@@ -27,11 +27,15 @@ data class OpenRequest(
 )
 
 @Composable
-fun AppNavHost(openRequest: OpenRequest? = null) {
+fun AppNavHost(openRequest: OpenRequest? = null, onOpenRequestHandled: () -> Unit = {}) {
     val nav = rememberNavController()
     NavHost(navController = nav, startDestination = Routes.EDITOR) {
         composable(Routes.EDITOR) {
-            EditorScreen(onNavigate = { route -> nav.navigate(route) }, openRequest = openRequest)
+            EditorScreen(
+                onNavigate = { route -> nav.navigate(route) },
+                openRequest = openRequest,
+                onOpenRequestHandled = onOpenRequestHandled,
+            )
         }
         composable(Routes.SETTINGS) {
             tools.lunaris.texteditor.feature.settings.SettingsScreen(

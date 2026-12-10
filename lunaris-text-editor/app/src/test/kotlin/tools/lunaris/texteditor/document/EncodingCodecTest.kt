@@ -138,4 +138,55 @@ class EncodingCodecTest {
     fun encode_refusesToSilentlyReplaceUnmappableChars() {
         codec.encode("price: €", StandardCharsets.ISO_8859_1, LineEnding.LF)
     }
+
+    @Test
+    fun decode_cp1252OnlyBytes_useWindows1252() {
+        val bytes = byteArrayOf(0x80.toByte(), 0x20, 0x93.toByte(), 0x61, 0x94.toByte())
+        val decoded = codec.decode(bytes, forced = null)
+        assertThat(decoded.charset.name()).isEqualTo("windows-1252")
+        assertThat(decoded.text).isEqualTo("\u20ac \u201ca\u201d")
+    }
+
+    @Test
+    fun decode_byteUndefinedInCp1252_staysLatin1() {
+        val decoded = codec.decode(byteArrayOf(0x81.toByte(), 0x80.toByte()), forced = null)
+        assertThat(decoded.charset).isEqualTo(StandardCharsets.ISO_8859_1)
+    }
+
+    @Test
+    fun decode_preferredCharsetThatDoesNotFit_autoDetects() {
+        val bytes = byteArrayOf(0x63, 0x61, 0x66, 0xE9.toByte())
+        val decoded = codec.decode(bytes, forced = StandardCharsets.UTF_8, strict = true)
+        assertThat(decoded.charset).isEqualTo(StandardCharsets.ISO_8859_1)
+        assertThat(decoded.text).isEqualTo("caf\u00e9")
+    }
+
+    @Test
+    fun decode_preferredCharset_bomStillWins() {
+        val bytes = byteArrayOf(0xFF.toByte(), 0xFE.toByte(), 0x61, 0x00)
+        val decoded = codec.decode(bytes, forced = StandardCharsets.UTF_8, strict = true)
+        assertThat(decoded.charset).isEqualTo(StandardCharsets.UTF_16LE)
+        assertThat(decoded.text).isEqualTo("a")
+    }
+
+    @Test
+    fun decode_preferredCharsetThatFits_isUsed() {
+        val bytes = "caf\u00e9".toByteArray(StandardCharsets.ISO_8859_1)
+        val decoded = codec.decode(bytes, forced = StandardCharsets.ISO_8859_1, strict = true)
+        assertThat(decoded.charset).isEqualTo(StandardCharsets.ISO_8859_1)
+    }
+
+    @Test
+    fun encode_normalizesStrayCarriageReturns() {
+        val bytes = codec.encode("a\r\nb\rc\nd", StandardCharsets.UTF_8, LineEnding.CRLF)
+        assertThat(String(bytes, StandardCharsets.UTF_8)).isEqualTo("a\r\nb\r\nc\r\nd")
+    }
+
+    @Test
+    fun lineEnding_mostCommonWins() {
+        assertThat(LineEnding.detect("10%\r20%\rdone\nnext\nlast\n")).isEqualTo(LineEnding.LF)
+        assertThat(LineEnding.detect("a\r\nb\r\nc\n")).isEqualTo(LineEnding.CRLF)
+        assertThat(LineEnding.detect("a\rb\rc\n")).isEqualTo(LineEnding.CR)
+        assertThat(LineEnding.detect("a\nb\r\n")).isEqualTo(LineEnding.LF)
+    }
 }

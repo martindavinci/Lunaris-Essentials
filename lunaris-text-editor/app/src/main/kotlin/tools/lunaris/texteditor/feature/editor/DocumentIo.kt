@@ -32,7 +32,8 @@ class DocumentIo @Inject constructor(
         repository.size(ref)?.let { if (it > MAX_OPEN_BYTES) throw FileTooLargeException(MAX_OPEN_BYTES) }
         // Also bound the read itself: providers that don't report a size can't slip a huge file past
         // the up-front check and OOM us.
-        val loaded = repository.load(ref, forced, maxBytes = MAX_OPEN_BYTES)
+        // The default-encoding setting is a preference: a file it can't decode is auto-detected.
+        val loaded = repository.load(ref, forced, maxBytes = MAX_OPEN_BYTES, strict = true)
         val selection = SyntaxSelection.Auto
         recentsStore.touch(RecentEntry(ref.uri, loaded.name ?: DocumentSession.UNTITLED))
         return DocumentSession(

@@ -4,7 +4,10 @@ import kotlinx.coroutines.flow.first
 import tools.lunaris.texteditor.document.DocumentSession
 import tools.lunaris.texteditor.document.LineEnding
 import tools.lunaris.texteditor.document.OpenDocuments
+import tools.lunaris.texteditor.feature.editor.DocumentIo
 import tools.lunaris.texteditor.file.FileRef
+import tools.lunaris.texteditor.file.FileTooLargeException
+import tools.lunaris.texteditor.file.LoadedDocument
 import tools.lunaris.texteditor.file.FileRepository
 import tools.lunaris.texteditor.syntax.SyntaxResolver
 import tools.lunaris.texteditor.syntax.SyntaxSelection
@@ -19,9 +22,9 @@ class SessionManager @Inject constructor(
     private val repository: FileRepository,
 ) {
     /** Rebuilds open tabs from storage, or null if nothing (restorable) was persisted. */
-    suspend fun restore(): OpenDocuments? {
+    suspend fun restore(associations: Map<String, String> = emptyMap()): OpenDocuments? {
         val persisted = store.session().first()
-        val sessions = persisted.tabs.mapNotNull { toSession(it) }
+        val sessions = persisted.tabs.mapNotNull { toSession(it, associations) }
         if (sessions.isEmpty()) return null
         val activeId = if (sessions.any { it.id == persisted.activeId }) persisted.activeId else sessions.first().id
         return OpenDocuments(sessions, activeId)
@@ -35,7 +38,7 @@ class SessionManager @Inject constructor(
 
     /** Null for a clean file-backed tab that can't be reloaded (revoked grant, file gone): it
      *  persisted no body, so restoring it would show an empty clean tab whose save wipes the file. */
-    private suspend fun toSession(t: PersistedTab): DocumentSession? {
+    private suspend fun toSession(t: PersistedTab, associations: Map<String, String>): DocumentSession? {
         val charset = runCatching { Charset.forName(t.charsetName) }.getOrDefault(StandardCharsets.UTF_8)
         val syntax = t.syntaxId?.let { SyntaxSelection.Explicit(it) } ?: SyntaxSelection.Auto
         val fileRef = t.uri?.let { FileRef(it) }
@@ -44,7 +47,7 @@ class SessionManager @Inject constructor(
         // the last session shows current content, not a stale snapshot. (BOM files re-auto-detect;
         // otherwise force the recorded charset to keep a manual encoding choice.)
         val reloaded = if (fileRef != null && !t.dirty) {
-            runCatching { repository.load(fileRef, forced = if (t.hasBom) null else charset) }.getOrNull()
+            runCatching { reload(fileRef, if (t.hasBom) null else charset) }.getOrNull()
         } else null
         if (fileRef != null && !t.dirty && reloaded == null) return null
 
@@ -61,9 +64,15 @@ class SessionManager @Inject constructor(
             lineEnding = reloaded?.lineEnding
                 ?: runCatching { LineEnding.valueOf(t.lineEnding) }.getOrDefault(LineEnding.LF),
             syntax = syntax,
-            scopeName = syntaxResolver.resolveScope(syntax, t.title),
+            scopeName = syntaxResolver.resolveScope(syntax, t.title, associations),
             hasBom = reloaded?.hasBom ?: t.hasBom,
         )
+    }
+
+    /** Same limits as opening a file; the recorded charset is kept only while it still fits. */
+    private suspend fun reload(ref: FileRef, charset: Charset?): LoadedDocument {
+        repository.size(ref)?.let { if (it > DocumentIo.MAX_OPEN_BYTES) throw FileTooLargeException(DocumentIo.MAX_OPEN_BYTES) }
+        return repository.load(ref, charset, maxBytes = DocumentIo.MAX_OPEN_BYTES, strict = true)
     }
 
     private fun toPersisted(s: DocumentSession): PersistedTab = PersistedTab(

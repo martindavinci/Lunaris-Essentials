@@ -33,6 +33,9 @@ class SettingsViewModel @Inject constructor(
     val settings: StateFlow<EditorSettings> =
         settingsStore.settings().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EditorSettings())
 
+    /** The settings as stored (the [settings] flow starts from defaults until they load). */
+    suspend fun storedSettings(): EditorSettings = runCatching { settingsStore.settings().first() }.getOrDefault(EditorSettings())
+
     fun update(transform: (EditorSettings) -> EditorSettings) {
         viewModelScope.launch { settingsStore.update(transform(settingsStore.settings().first())) }
     }

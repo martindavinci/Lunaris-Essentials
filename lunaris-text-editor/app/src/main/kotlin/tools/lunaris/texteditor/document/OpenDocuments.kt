@@ -47,18 +47,24 @@ data class OpenDocuments(
      * Folds a session restored from storage into the tabs opened since launch (an open-with or
      * share intent can land before the async restore finishes). Restored tabs come first and
      * pristine scratch tabs drop out. A tab for a file the restore also holds yields to the
-     * restored copy, which may carry unsaved edits. Whatever the user had active stays active.
+     * restored copy, which may carry unsaved edits, unless only the opened tab has been edited
+     * since. Whatever the user had active stays active.
      */
     fun mergedWithRestored(restored: OpenDocuments): OpenDocuments {
-        val restoredUris = restored.sessions.mapNotNull { it.fileRef?.uri }.toSet()
+        val editedUris = sessions.filter { it.dirty }.mapNotNull { it.fileRef?.uri }.toSet()
+        val fromRestore = restored.sessions.filterNot { r ->
+            !r.dirty && r.fileRef?.uri?.let { it in editedUris } == true
+        }
+        val restoredUris = fromRestore.mapNotNull { it.fileRef?.uri }.toSet()
         val kept = sessions.filterNot { s -> s.isBlankScratch || s.fileRef?.uri?.let { it in restoredUris } == true }
         val current = active
         val newActive = when {
             current == null || current.isBlankScratch -> restored.activeId
             kept.any { it.id == activeId } -> activeId
-            else -> restored.sessions.firstOrNull { it.fileRef?.uri == current.fileRef?.uri }?.id ?: restored.activeId
+            else -> fromRestore.firstOrNull { it.fileRef?.uri == current.fileRef?.uri }?.id ?: restored.activeId
         }
-        return OpenDocuments(restored.sessions + kept, newActive)
+        val all = fromRestore + kept
+        return OpenDocuments(all, newActive.takeIf { id -> all.any { it.id == id } } ?: all.first().id)
     }
 
     companion object {

@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 else controller.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
             }
             LunarisEditorTheme(appTheme = settings.appTheme) {
-                AppNavHost(openRequest = openRequest.value)
+                AppNavHost(openRequest = openRequest.value, onOpenRequestHandled = { openRequest.value = null })
             }
         }
     }

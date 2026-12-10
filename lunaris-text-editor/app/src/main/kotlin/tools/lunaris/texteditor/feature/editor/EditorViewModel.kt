@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import tools.lunaris.texteditor.data.AssociationStore
 import tools.lunaris.texteditor.data.Associations
 import tools.lunaris.texteditor.data.ColorSchemeStore
@@ -82,25 +84,49 @@ class EditorViewModel @Inject constructor(
     // Cancelled in onCleared().
     private val initScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
+    // False until the startup restore is over: a snapshot taken before would store only the
+    // fresh scratch tab and lose the previous session's unsaved tabs.
+    @Volatile private var initDone = false
+
+    // One file write at a time, so an autosave can't write older text over a manual save.
+    private val writes = Mutex()
+
+    // Word wrap and accessory bar take their settings defaults once; later toggles are per session.
+    private var viewDefaultsApplied = false
+
     init {
         publish()
         initScope.launch {
-            val storedScheme = colorSchemeStore.colorSchemeId(colorSchemeId).first()
-            // A persisted id may no longer exist (e.g. a theme was removed) — fall back to default.
-            colorSchemeId = if (colorSchemeCatalog.findById(storedScheme) != null) storedScheme
-                else colorSchemeCatalog.defaultId
-            val s = settingsStore.settings().first()
-            currentSettings = s
-            if (s.sessionRestore) {
-                restoreSession()
-                restoreActiveCursor()
+            // Each step falls back to its default: a damaged store must not crash every launch.
+            runCatching {
+                val storedScheme = colorSchemeStore.colorSchemeId(colorSchemeId).first()
+                // A persisted id may no longer exist (e.g. a theme was removed) — fall back to default.
+                colorSchemeId = if (colorSchemeCatalog.findById(storedScheme) != null) storedScheme
+                    else colorSchemeCatalog.defaultId
             }
-            val tb = toolbarStore.toolbar().first()
-            _state.update { it.copy(toolbar = tb) }
-            associations = associationStore.associations().first()
+            runCatching { associations = associationStore.associations().first() }
+            runCatching {
+                val s = settingsStore.settings().first()
+                currentSettings = s
+                if (s.sessionRestore) {
+                    restoreSession()
+                    restoreActiveCursor()
+                }
+            }
+            runCatching { _state.update { it.copy(toolbar = toolbarStore.toolbar().first()) } }
+            initDone = true
             publish()
         }
     }
+
+    /** Applies the settings' word wrap and accessory bar once per editor session. */
+    fun applyViewDefaults(wordWrap: Boolean, accessoryBar: Boolean) {
+        if (viewDefaultsApplied) return
+        viewDefaultsApplied = true
+        _state.update { it.copy(wordWrap = wordWrap, accessoryVisible = accessoryBar) }
+    }
+
+    fun toggleAccessory() = _state.update { it.copy(accessoryVisible = !it.accessoryVisible) }
 
     private fun newId(): String = UUID.randomUUID().toString()
 
@@ -221,46 +247,62 @@ class EditorViewModel @Inject constructor(
 
     fun consumeGoToOffset() = _state.update { it.copy(pendingGoToOffset = null) }
 
-    fun save(ref: FileRef) {
-        val active = docs.value.active ?: return
-        val written = active.text
+    /** Saves tab [tabId] (the active tab when null or gone) to [ref]. */
+    fun save(ref: FileRef, tabId: String? = null) {
+        val target = docs.value.sessions.firstOrNull { it.id == tabId } ?: docs.value.active ?: return
+        val written = target.text
         viewModelScope.launch {
             try {
-                val saved = documentIo.persist(ref, written, active.charset, active.lineEnding, active.title, active.hasBom)
+                val saved = writes.withLock {
+                    documentIo.persist(ref, written, target.charset, target.lineEnding, target.title, target.hasBom)
+                }
                 docs.update { d ->
-                    d.replace(active.id) {
-                        it.copy(fileRef = ref, title = saved.name, savedText = written, charset = saved.charset, hasBom = saved.hasBom)
+                    d.replace(target.id) {
+                        it.copy(
+                            fileRef = ref, title = saved.name, savedText = written,
+                            charset = saved.charset, hasBom = saved.hasBom,
+                            // Save As can give the text a new extension, and so a new language.
+                            scopeName = syntaxResolver.resolveScope(it.syntax, saved.name, associations.map),
+                        )
                     }
                 }
                 publish()
                 val notice = if (saved.charsetChanged) EditorErrorKind.SAVED_AS_UTF8 else null
                 _state.update { it.copy(savedSignal = it.savedSignal + 1, error = null, errorKind = notice) }
             } catch (t: SecurityException) {
-                requestSaveAs()          // no write grant (e.g. a shared read-only file)
+                requestSaveAs(target.id)          // no write grant (e.g. a shared read-only file)
             } catch (t: java.io.FileNotFoundException) {
-                requestSaveAs()          // target can't be opened for writing
+                requestSaveAs(target.id)          // target can't be opened for writing
             } catch (t: Throwable) {
                 _state.update { it.copy(error = t.message, errorKind = EditorErrorKind.SAVE) }
             }
         }
     }
 
-    private fun requestSaveAs() =
-        _state.update { it.copy(saveAsRequest = it.saveAsRequest + 1, error = null, errorKind = null) }
+    private fun requestSaveAs(tabId: String) =
+        _state.update { it.copy(saveAsTabId = tabId, error = null, errorKind = null) }
+
+    fun consumeSaveAs() = _state.update { it.copy(saveAsTabId = null) }
+
+    fun consumeSaved() = _state.update { it.copy(savedSignal = 0) }
 
     fun autosave() {
-        val targets = Autosaver.tabsToAutosave(docs.value)
+        val targets = Autosaver.tabsToAutosave(docs.value).map { it.id }
         if (targets.isEmpty()) return
         viewModelScope.launch {
-            targets.forEach { tab ->
-                val ref = tab.fileRef ?: return@forEach
-                val written = tab.text
-                runCatching { documentIo.persist(ref, written, tab.charset, tab.lineEnding, tab.title, tab.hasBom) }
-                    .onSuccess { saved ->
-                        docs.update { d ->
-                            d.replace(tab.id) { it.copy(savedText = written, charset = saved.charset, hasBom = saved.hasBom) }
+            targets.forEach { id ->
+                writes.withLock {
+                    // Read the tab again under the lock: a manual save may have run meanwhile.
+                    val tab = docs.value.sessions.firstOrNull { it.id == id }?.takeIf { it.dirty } ?: return@withLock
+                    val ref = tab.fileRef ?: return@withLock
+                    val written = tab.text
+                    runCatching { documentIo.persist(ref, written, tab.charset, tab.lineEnding, tab.title, tab.hasBom) }
+                        .onSuccess { saved ->
+                            docs.update { d ->
+                                d.replace(tab.id) { it.copy(savedText = written, charset = saved.charset, hasBom = saved.hasBom) }
+                            }
                         }
-                    }
+                }
             }
             publish()
         }
@@ -286,12 +328,16 @@ class EditorViewModel @Inject constructor(
             return
         }
         _state.update { it.copy(pendingReload = null) }
+        val textAtRequest = active.text
         viewModelScope.launch {
             try {
                 val loaded = documentIo.reload(ref, charset)
+                var editedMeanwhile = false
                 docs.update { d ->
                     d.replace(active.id) {
-                        it.copy(
+                        // Text typed while the file was loading: ask again instead of dropping it.
+                        editedMeanwhile = it.text != textAtRequest
+                        if (editedMeanwhile) it else it.copy(
                             text = loaded.text,
                             savedText = loaded.text,
                             charset = loaded.charset,
@@ -301,7 +347,9 @@ class EditorViewModel @Inject constructor(
                     }
                 }
                 publish()
-                _state.update { it.copy(error = null, errorKind = null) }
+                _state.update {
+                    it.copy(error = null, errorKind = null, pendingReload = if (editedMeanwhile) charset else null)
+                }
             } catch (t: Throwable) {
                 _state.update { it.copy(error = t.message, errorKind = EditorErrorKind.OPEN) }
             }
@@ -332,11 +380,10 @@ class EditorViewModel @Inject constructor(
     fun consumeReauthorize() = _state.update { it.copy(reauthorizeUri = null) }
 
     private suspend fun restoreSession() {
-        sessionManager.restore()?.let { restored -> docs.update { it.mergedWithRestored(restored) } }
+        sessionManager.restore(associations.map)?.let { restored -> docs.update { it.mergedWithRestored(restored) } }
     }
 
     fun toggleWordWrap() { _state.update { it.copy(wordWrap = !it.wordWrap) } }
-    fun setWordWrap(on: Boolean) = _state.update { it.copy(wordWrap = on) }
 
     fun toggleReadOnly() = mutate { it.updateActive { s -> s.copy(readOnly = !s.readOnly) } }
 
@@ -346,6 +393,7 @@ class EditorViewModel @Inject constructor(
     }
 
     fun snapshotSession() {
+        if (!initDone) return
         viewModelScope.launch { runCatching { sessionManager.save(docs.value) } }
     }
 

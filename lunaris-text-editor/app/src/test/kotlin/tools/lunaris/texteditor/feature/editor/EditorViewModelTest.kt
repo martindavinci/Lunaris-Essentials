@@ -81,10 +81,9 @@ class EditorViewModelTest {
         advanceUntilIdle()
         // Source grants read but not write → saving should request Save As, not raise a save error.
         gateway.denied.add(ref.uri)
-        val before = vm.state.value.saveAsRequest
         vm.save(ref)
         advanceUntilIdle()
-        assertThat(vm.state.value.saveAsRequest).isEqualTo(before + 1)
+        assertThat(vm.state.value.saveAsTabId).isEqualTo(vm.state.value.activeTabId)
         assertThat(vm.state.value.errorKind).isNull()
     }
 
@@ -358,12 +357,30 @@ class EditorViewModelTest {
     }
 
     @Test
-    fun setWordWrap_setsState() {
+    fun applyViewDefaults_appliesOnlyOnce() {
         val vm = newVm()
-        vm.setWordWrap(false)
+        vm.applyViewDefaults(wordWrap = false, accessoryBar = true)
         assertThat(vm.state.value.wordWrap).isFalse()
-        vm.setWordWrap(true)
+        assertThat(vm.state.value.accessoryVisible).isTrue()
+        vm.toggleWordWrap()
+        // Coming back from Settings applies the defaults again: session toggles must survive.
+        vm.applyViewDefaults(wordWrap = false, accessoryBar = false)
         assertThat(vm.state.value.wordWrap).isTrue()
+        assertThat(vm.state.value.accessoryVisible).isTrue()
+    }
+
+    @Test
+    fun saveAs_givenTab_savesThatTab_andResolvesItsLanguage() = runTest {
+        val vm = newVm()
+        vm.onContentChanged("print(1)")
+        val first = vm.state.value.activeTabId
+        vm.newTab()
+        gateway.names["content://x/script.py"] = "script.py"
+        vm.save(FileRef("content://x/script.py"), tabId = first)
+        advanceUntilIdle()
+        assertThat(String(gateway.store.getValue("content://x/script.py"))).isEqualTo("print(1)")
+        vm.switchTab(first)
+        assertThat(vm.state.value.scopeName).isEqualTo("source.python")
     }
 
     @Test

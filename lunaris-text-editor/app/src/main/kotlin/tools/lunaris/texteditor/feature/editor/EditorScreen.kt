@@ -99,6 +99,7 @@ private val BarElevation = 3.dp
 fun EditorScreen(
     onNavigate: (String) -> Unit = {},
     openRequest: tools.lunaris.texteditor.feature.OpenRequest? = null,
+    onOpenRequestHandled: () -> Unit = {},
     viewModel: EditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -108,11 +109,12 @@ fun EditorScreen(
     val snackbar = remember { SnackbarHostState() }
     val editorController = remember { CodeEditorController() }
 
-    // Open a file the app was launched/asked to handle (VIEW/EDIT intent). openFile reuses an
-    // already-open tab for the same uri, so re-firing on config change is harmless. VIEW intents
-    // with no write grant open read-only.
+    // Open a file the app was launched/asked to handle (VIEW/EDIT intent). Handled once: the
+    // editor leaves composition on every trip to Settings, and coming back must not open it again.
+    // VIEW intents with no write grant open read-only.
     LaunchedEffect(openRequest) {
         openRequest?.let { req ->
+            onOpenRequestHandled()
             when {
                 req.uri != null -> viewModel.openFile(FileRef(req.uri), readOnly = req.readOnly)
                 req.sharedText != null -> viewModel.newTabWithText(req.sharedText)
@@ -129,6 +131,8 @@ fun EditorScreen(
         }
     }
 
+    // The tab Save As writes: the active one, or the tab whose in-place save failed.
+    var saveAsTabId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     val createLauncher = rememberLauncherForActivityResult(
         // "*/*" (not "text/plain") so the system keeps the name's extension as typed instead of
         // forcing ".txt" — e.g. "name.md" stays "name.md", not "name.md.txt".
@@ -136,8 +140,12 @@ fun EditorScreen(
     ) { uri ->
         if (uri != null) {
             persistReadWrite(context, uri)
-            viewModel.save(FileRef(uri.toString()))
+            viewModel.save(FileRef(uri.toString()), saveAsTabId)
         }
+    }
+    val launchSaveAs: () -> Unit = {
+        saveAsTabId = state.activeTabId
+        createLauncher.launch(suggestedSaveName(state, viewModel.languageCatalog))
     }
 
     // Re-pick a file whose grant expired (the picker opens near the original location); selecting
@@ -156,23 +164,17 @@ fun EditorScreen(
     // Preview is an overlay, not a nav destination: navigating away would dispose the editor and
     // lose its cursor position and undo/redo history. Kept on top, the editor stays alive behind it.
     var showPreview by remember { mutableStateOf(false) }
-    var showAccessory by remember { mutableStateOf(false) }
     // The unified action menu (⋮) opens this bottom sheet.
     var showSheet by remember { mutableStateOf(false) }
     // Select mode: while on, the cursor arrows extend the selection instead of moving the caret.
     var selectMode by remember { mutableStateOf(false) }
     // Guard app exit (back / ESC) when any tab has unsaved changes.
     var showExitConfirm by remember { mutableStateOf(false) }
-    var accessoryInitDone by remember { mutableStateOf(false) }
-    LaunchedEffect(viewSettings) {
-        if (!accessoryInitDone) { showAccessory = viewSettings.accessoryBarDefault; accessoryInitDone = true }
-    }
-    var wrapInit by remember { mutableStateOf(false) }
-    LaunchedEffect(viewSettings) {
-        if (!wrapInit) {
-            viewModel.setWordWrap(viewSettings.wordWrap)
-            wrapInit = true
-        }
+    val showAccessory = state.accessoryVisible
+    // Wait for the stored settings (not the defaults the flow starts with) before applying them.
+    LaunchedEffect(Unit) {
+        val s = settingsVm.storedSettings()
+        viewModel.applyViewDefaults(wordWrap = s.wordWrap, accessoryBar = s.accessoryBarDefault)
     }
     val searchEngine = remember { SearchEngine() }
 
@@ -257,12 +259,21 @@ fun EditorScreen(
     }
 
     val savedMsg = stringResource(R.string.saved)
+    // Consumed first, so coming back from Settings doesn't show it again; the snackbar runs in
+    // the screen scope because consuming restarts this effect.
     LaunchedEffect(state.savedSignal) {
-        if (state.savedSignal > 0) snackbar.showSnackbar(savedMsg)
+        if (state.savedSignal > 0) {
+            viewModel.consumeSaved()
+            scope.launch { snackbar.showSnackbar(savedMsg) }
+        }
     }
     // In-place save couldn't write back (e.g. a read-only shared file) → fall back to Save As.
-    LaunchedEffect(state.saveAsRequest) {
-        if (state.saveAsRequest > 0) createLauncher.launch(suggestedSaveName(state, viewModel.languageCatalog))
+    LaunchedEffect(state.saveAsTabId) {
+        state.saveAsTabId?.let { id ->
+            viewModel.consumeSaveAs()
+            saveAsTabId = id
+            createLauncher.launch(suggestedSaveName(state, viewModel.languageCatalog))
+        }
     }
     val openFailedMsg = stringResource(R.string.error_open_failed)
     val saveFailedMsg = stringResource(R.string.error_save_failed)
@@ -331,7 +342,7 @@ fun EditorScreen(
             EditorMenuAction.WORD_WRAP -> viewModel.toggleWordWrap()
             EditorMenuAction.READ_ONLY -> viewModel.toggleReadOnly()
             EditorMenuAction.TOOLBAR -> openDialog = EditorDialog.TOOLBAR
-            EditorMenuAction.ACCESSORY_BAR -> showAccessory = !showAccessory
+            EditorMenuAction.ACCESSORY_BAR -> viewModel.toggleAccessory()
             EditorMenuAction.SHARE ->
                 shareDocumentAsFile(context, suggestedSaveName(state, viewModel.languageCatalog), state.text)
             EditorMenuAction.PREVIEW -> { viewModel.previewActive(); showPreview = true }
@@ -340,9 +351,9 @@ fun EditorScreen(
             EditorMenuAction.OPEN_TREE -> treeLauncher.launch(null)
             EditorMenuAction.SAVE -> {
                 val ref = state.fileRef
-                if (ref != null) viewModel.save(ref) else createLauncher.launch(suggestedSaveName(state, viewModel.languageCatalog))
+                if (ref != null) viewModel.save(ref) else launchSaveAs()
             }
-            EditorMenuAction.SAVE_AS -> createLauncher.launch(suggestedSaveName(state, viewModel.languageCatalog))
+            EditorMenuAction.SAVE_AS -> launchSaveAs()
             EditorMenuAction.RELOAD -> if (state.fileRef != null) viewModel.reopenWithEncoding(state.charset)
             EditorMenuAction.CLOSE -> requestClose(state.activeTabId)
             EditorMenuAction.INPUT_METHOD ->
@@ -393,10 +404,10 @@ fun EditorScreen(
                     selectMode = !selectMode
                     if (selectMode) editorController.beginSelect()
                 }
-                ToolbarItem.ACCESSORY -> showAccessory = !showAccessory
+                ToolbarItem.ACCESSORY -> viewModel.toggleAccessory()
                 ToolbarItem.SAVE -> {
                     val ref = state.fileRef
-                    if (ref != null) viewModel.save(ref) else createLauncher.launch(suggestedSaveName(state, viewModel.languageCatalog))
+                    if (ref != null) viewModel.save(ref) else launchSaveAs()
                 }
                 ToolbarItem.CLOSE -> requestClose(state.activeTabId)
                 ToolbarItem.PREVIEW -> { viewModel.previewActive(); showPreview = true }

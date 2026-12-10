@@ -33,9 +33,10 @@ data class EditorUiState(
     /** A uri whose access has expired — the UI offers to re-pick it to restore the grant. */
     val reauthorizeUri: String? = null,
     val savedSignal: Int = 0,
-    /** Bumped when an in-place save can't write back (read-only source) so the UI offers Save As. */
-    val saveAsRequest: Int = 0,
+    /** Tab whose in-place save couldn't write back (read-only source): the UI offers Save As. */
+    val saveAsTabId: String? = null,
     val wordWrap: Boolean = true,
+    val accessoryVisible: Boolean = false,
     val readOnly: Boolean = false,
     val toolbar: ToolbarConfig = ToolbarConfig.DEFAULT,
     val pendingGoToLine: Int? = null,

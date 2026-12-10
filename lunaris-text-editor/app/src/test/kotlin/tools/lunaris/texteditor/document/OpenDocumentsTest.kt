@@ -120,4 +120,15 @@ class OpenDocumentsTest {
         assertThat(merged.sessions.map { it.id }).containsExactly("r")
         assertThat(merged.activeId).isEqualTo("r")
     }
+
+    @Test
+    fun mergedWithRestored_sameFile_editedSinceLaunch_keepsTheEdits() {
+        val ref = FileRef("content://f")
+        val opened = DocumentSession(id = "o", fileRef = ref, text = "typed", savedText = "disk")
+        val current = OpenDocuments.initial("scratch").openedReplacingScratch(opened)
+        val restoredTab = DocumentSession(id = "r", fileRef = ref, text = "disk", savedText = "disk")
+        val merged = current.mergedWithRestored(OpenDocuments(listOf(restoredTab), "r"))
+        assertThat(merged.sessions.map { it.id }).containsExactly("o")
+        assertThat(merged.activeId).isEqualTo("o")
+    }
 }

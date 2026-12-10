@@ -16,10 +16,16 @@ class FileRepository(
 ) {
     @Inject constructor(gateway: FileGateway, codec: EncodingCodec) : this(gateway, codec, Dispatchers.Default)
 
-    suspend fun load(ref: FileRef, forced: Charset? = null, maxBytes: Long = Long.MAX_VALUE): LoadedDocument {
+    /** [strict]: [forced] is only a preference, see [EncodingCodec.decode]. */
+    suspend fun load(
+        ref: FileRef,
+        forced: Charset? = null,
+        maxBytes: Long = Long.MAX_VALUE,
+        strict: Boolean = false,
+    ): LoadedDocument {
         val bytes = gateway.readBytes(ref, maxBytes)
         // Decoding/encoding a multi-MB file is CPU work: keep it off the caller's (main) thread.
-        val decoded = withContext(cpu) { codec.decode(bytes, forced) }
+        val decoded = withContext(cpu) { codec.decode(bytes, forced, strict) }
         return LoadedDocument(
             ref = ref,
             name = gateway.displayName(ref),
@@ -35,7 +41,7 @@ class FileRepository(
         gateway.writeBytes(ref, bytes)
     }
 
-    fun canEncode(text: String, charset: Charset): Boolean = codec.canEncode(text, charset)
+    suspend fun canEncode(text: String, charset: Charset): Boolean = withContext(cpu) { codec.canEncode(text, charset) }
 
     suspend fun displayName(ref: FileRef): String? = gateway.displayName(ref)
 

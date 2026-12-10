@@ -30,10 +30,17 @@ class EncodingCodec @Inject constructor() {
      * @param forced when non-null, this charset is used directly and a leading BOM is
      *   NOT stripped — the caller must ensure [bytes] has no BOM. When null, the charset
      *   is auto-detected: a BOM (UTF-8 / UTF-16) wins and is stripped; otherwise the bytes
-     *   are decoded as strict UTF-8, falling back to ISO-8859-1 if they aren't valid UTF-8
-     *   (so legacy single-byte files round-trip instead of gaining U+FFFD replacements).
+     *   are decoded as strict UTF-8, falling back to windows-1252 or ISO-8859-1 if they aren't
+     *   valid UTF-8 (so legacy single-byte files round-trip instead of gaining U+FFFD).
+     * @param strict makes [forced] only a preference: a BOM still wins, and bytes that aren't
+     *   valid in [forced] are auto-detected instead of being decoded with replacements, which
+     *   the next save would write into the file.
      */
-    fun decode(bytes: ByteArray, forced: Charset?): DecodedText {
+    fun decode(bytes: ByteArray, forced: Charset?, strict: Boolean = false): DecodedText {
+        if (strict && forced != null) {
+            val preferred = if (hasAnyBom(bytes)) null else strictDecode(bytes, forced)
+            return if (preferred != null) normalized(preferred, forced, false) else decode(bytes, null)
+        }
         val detected: Triple<Charset, Int, Boolean>? = when {
             forced != null -> Triple(forced, 0, false)
             hasUtf8Bom(bytes) -> Triple(StandardCharsets.UTF_8, 3, true)
@@ -45,6 +52,10 @@ class EncodingCodec @Inject constructor() {
             val (cs, start, bom) = detected
             Triple(cs, String(bytes, start, bytes.size - start, cs), bom)
         } else autoDetectNoBom(bytes)
+        return normalized(raw, charset, hasBom)
+    }
+
+    private fun normalized(raw: String, charset: Charset, hasBom: Boolean): DecodedText {
         // Most files are LF-only: skip the detect/replace passes over the whole text for them.
         if (raw.indexOf('\r') < 0) return DecodedText(raw, charset, LineEnding.LF, hasBom)
         val lineEnding = LineEnding.detect(raw)
@@ -60,10 +71,12 @@ class EncodingCodec @Inject constructor() {
      * substituting '?' for characters [charset] can't represent — check [canEncode] first.
      */
     fun encode(text: String, charset: Charset, lineEnding: LineEnding, hasBom: Boolean = false): ByteArray {
+        // Pasted or shared text can still carry its own CR / CRLF: bring it to LF first.
+        val lf = if (text.indexOf('\r') < 0) text else text.replace("\r\n", "\n").replace("\r", "\n")
         val withEndings = when (lineEnding) {
-            LineEnding.LF -> text
-            LineEnding.CRLF -> text.replace("\n", "\r\n")
-            LineEnding.CR -> text.replace("\n", "\r")
+            LineEnding.LF -> lf
+            LineEnding.CRLF -> lf.replace("\n", "\r\n")
+            LineEnding.CR -> lf.replace("\n", "\r")
         }
         val encoded = charset.newEncoder()
             .onMalformedInput(CodingErrorAction.REPORT)
@@ -76,18 +89,29 @@ class EncodingCodec @Inject constructor() {
 
     /**
      * No BOM and no forced charset: prefer strict UTF-8, fall back to Latin-1 (lossless).
-     * The strict decode's result is the text itself, so valid UTF-8 is decoded only once.
+     * Bytes 0x80–0x9F are control codes in Latin-1 but €, quotes and dashes in windows-1252,
+     * the far more common source of such files: those decode as windows-1252 when they can.
      */
     private fun autoDetectNoBom(bytes: ByteArray): Triple<Charset, String, Boolean> {
-        val decoder = StandardCharsets.UTF_8.newDecoder()
+        strictDecode(bytes, StandardCharsets.UTF_8)?.let { return Triple(StandardCharsets.UTF_8, it, false) }
+        val cp1252 = WINDOWS_1252
+        if (cp1252 != null && bytes.any { (it.toInt() and 0xFF) in C1_RANGE }) {
+            strictDecode(bytes, cp1252)?.let { return Triple(cp1252, it, false) }
+        }
+        return Triple(StandardCharsets.ISO_8859_1, String(bytes, StandardCharsets.ISO_8859_1), false)
+    }
+
+    /** [bytes] decoded with [charset], or null when they aren't valid in it. */
+    private fun strictDecode(bytes: ByteArray, charset: Charset): String? = try {
+        charset.newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT)
             .onUnmappableCharacter(CodingErrorAction.REPORT)
-        return try {
-            Triple(StandardCharsets.UTF_8, decoder.decode(ByteBuffer.wrap(bytes)).toString(), false)
-        } catch (_: CharacterCodingException) {
-            Triple(StandardCharsets.ISO_8859_1, String(bytes, StandardCharsets.ISO_8859_1), false)
-        }
+            .decode(ByteBuffer.wrap(bytes)).toString()
+    } catch (_: CharacterCodingException) {
+        null
     }
+
+    private fun hasAnyBom(b: ByteArray) = hasUtf8Bom(b) || hasUtf16LeBom(b) || hasUtf16BeBom(b)
 
     private fun bomFor(charset: Charset): ByteArray? = when (charset) {
         StandardCharsets.UTF_8 -> byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
@@ -104,4 +128,9 @@ class EncodingCodec @Inject constructor() {
 
     private fun hasUtf16BeBom(b: ByteArray) =
         b.size >= 2 && b[0] == 0xFE.toByte() && b[1] == 0xFF.toByte()
+
+    private companion object {
+        val WINDOWS_1252: Charset? = runCatching { Charset.forName("windows-1252") }.getOrNull()
+        val C1_RANGE = 0x80..0x9F
+    }
 }
