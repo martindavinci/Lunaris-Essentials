@@ -187,7 +187,7 @@
     <string name="time_minutes">%d min fa</string>
     <string name="time_hours">%d h fa</string>
     <string name="time_yesterday">ieri</string>
-    <string name="time_days">%d giorni</string>
+    <string name="time_days">%d giorni fa</string>
     <string name="drawer_new_file">Nuovo file</string>
     <string name="reading_in_progress">Lettura in corso</string>
     <string name="tts_voice">Voce</string>

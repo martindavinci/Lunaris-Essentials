@@ -529,7 +529,6 @@ internal fun EditorTopBar(
     subtitle: String? = null,
     saveEnabled: Boolean = true,
     onMenu: () -> Unit = {},
-    showMenu: Boolean = true,
     onSearch: () -> Unit = {},
     onSave: () -> Unit = {},
     onOpenSheet: () -> Unit = {},
@@ -543,10 +542,8 @@ internal fun EditorTopBar(
                 .padding(start = 4.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (showMenu) {
-                IconButton(onClick = onMenu) {
-                    Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_menu))
-                }
+            IconButton(onClick = onMenu) {
+                Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_menu))
             }
             val shownTitle = if (title == DocumentSession.UNTITLED) stringResource(R.string.untitled) else title
             Column(modifier = Modifier.weight(1f)) {

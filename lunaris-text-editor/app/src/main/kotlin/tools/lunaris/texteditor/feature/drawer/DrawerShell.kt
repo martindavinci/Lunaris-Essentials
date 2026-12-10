@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 @Composable
 fun DrawerShell(
     section: DrawerSection,
+    showFolders: Boolean = true,
     onSection: (DrawerSection) -> Unit,
     onSettings: () -> Unit,
     recentsSlot: @Composable () -> Unit,
@@ -16,9 +17,10 @@ fun DrawerShell(
     extensionsSlot: @Composable () -> Unit,
 ) {
     Row(Modifier.fillMaxSize()) {
-        NavRail(section, onSection, onSettings)
+        val shown = if (section == DrawerSection.FOLDERS && !showFolders) DrawerSection.RECENTS else section
+        NavRail(shown, onSection, onSettings, showFolders)
         Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.weight(1f).fillMaxHeight()) {
-            when (section) {
+            when (shown) {
                 DrawerSection.RECENTS -> recentsSlot()
                 DrawerSection.FOLDERS -> foldersSlot()
                 DrawerSection.EXTENSIONS -> extensionsSlot()

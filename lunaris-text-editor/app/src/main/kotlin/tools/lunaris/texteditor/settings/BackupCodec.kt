@@ -32,3 +32,20 @@ object BackupCodec {
         )
     }
 }
+
+/** Far above any real backup (a few settings and 50 recents), far below a memory problem. */
+const val MAX_BACKUP_BYTES = 1024 * 1024
+
+/** All of [input], or an [java.io.IOException] past [limit] bytes. */
+fun readBounded(input: java.io.InputStream, limit: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(minOf(limit, READ_CHUNK) + 1)
+    while (true) {
+        val n = input.read(buf)
+        if (n < 0) return out.toByteArray()
+        out.write(buf, 0, n)
+        if (out.size() > limit) throw java.io.IOException("More than $limit bytes")
+    }
+}
+
+private const val READ_CHUNK = 8192

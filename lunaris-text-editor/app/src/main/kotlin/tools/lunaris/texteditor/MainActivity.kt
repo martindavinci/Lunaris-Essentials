@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +16,7 @@ import tools.lunaris.texteditor.feature.AppNavHost
 import tools.lunaris.texteditor.feature.OpenRequest
 import tools.lunaris.texteditor.feature.settings.SettingsViewModel
 import tools.lunaris.texteditor.settings.AppLocales
+import tools.lunaris.texteditor.settings.AppTheme
 import tools.lunaris.texteditor.ui.theme.LunarisEditorTheme
 
 @AndroidEntryPoint
@@ -41,6 +43,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settingsVm: SettingsViewModel = hiltViewModel()
             val settings by settingsVm.settings.collectAsStateWithLifecycle()
+            // Bar icons follow the app's theme, not the system's: dark icons on a dark bar vanish.
+            androidx.compose.runtime.LaunchedEffect(settings.appTheme) {
+                val transparent = android.graphics.Color.TRANSPARENT
+                val style = if (settings.appTheme == AppTheme.LIGHT) SystemBarStyle.light(transparent, transparent)
+                    else SystemBarStyle.dark(transparent)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
             androidx.compose.runtime.LaunchedEffect(settings.fullscreen) {
                 val controller = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
                 if (settings.fullscreen) controller.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())

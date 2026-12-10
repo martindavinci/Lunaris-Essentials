@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -16,7 +18,11 @@ import tools.lunaris.texteditor.settings.SettingsStore
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.dataStore by preferencesDataStore(name = "editor_prefs")
+// A damaged file starts over from defaults instead of crashing every launch.
+private val Context.dataStore by preferencesDataStore(
+    name = "editor_prefs",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 @Singleton
 class EditorPreferences @Inject constructor(
@@ -48,10 +54,13 @@ class EditorPreferences @Inject constructor(
     override suspend fun prune(keep: (String) -> Boolean) {
         // Evaluate keep() (which does provider I/O) OUTSIDE dataStore.edit so a slow/dead provider
         // can't stall the preferences lock; only take the edit lock to write the result.
-        val current = recents().first()
-        val survivors = current.filter { keep(it.uri) }
-        if (survivors.size != current.size) {
-            context.dataStore.edit { it[RECENTS_KEY] = RecentFiles.toJson(survivors) }
+        val dead = recents().first().map { it.uri }.filterNot(keep).toSet()
+        if (dead.isNotEmpty()) {
+            // Re-read under the lock: a file opened during the check must stay in the list.
+            context.dataStore.edit { prefs ->
+                val now = RecentFiles.fromJson(prefs[RECENTS_KEY] ?: "")
+                prefs[RECENTS_KEY] = RecentFiles.toJson(now.filterNot { it.uri in dead })
+            }
         }
     }
 

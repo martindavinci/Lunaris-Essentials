@@ -20,7 +20,7 @@ internal fun EditorCategory(
     SettingsToggleRow(stringResource(R.string.set_word_wrap), null, s.wordWrap) { onUpdate { it.copy(wordWrap = !it.wordWrap) } }
     SettingsToggleRow(stringResource(R.string.set_auto_indent), null, s.autoIndent) { onUpdate { it.copy(autoIndent = !it.autoIndent) } }
     SettingsChoiceRow(stringResource(R.string.set_indent), indentLabel(s.indentUnit), onIndentClick)
-    SettingsChoiceRow(stringResource(R.string.set_line_break), s.defaultLineEnding, onLineBreakClick)
+    SettingsChoiceRow(stringResource(R.string.set_line_break), autoLabel(s.defaultLineEnding), onLineBreakClick)
     SettingsToggleRow(stringResource(R.string.set_undo_back), null, s.undoWithBack) { onUpdate { it.copy(undoWithBack = !it.undoWithBack) } }
     SettingsNavRow(stringResource(R.string.set_toolbar), onShowToolbar)
 }
@@ -69,7 +69,7 @@ internal fun FilesCategory(
     onEncodingClick: () -> Unit,
     onIntervalClick: () -> Unit,
 ) {
-    SettingsChoiceRow(stringResource(R.string.set_default_encoding), s.defaultEncoding, onEncodingClick)
+    SettingsChoiceRow(stringResource(R.string.set_default_encoding), autoLabel(s.defaultEncoding), onEncodingClick)
     SettingsToggleRow(stringResource(R.string.set_autosave), null, s.autosave) { onUpdate { it.copy(autosave = !it.autosave) } }
     SettingsChoiceRow(stringResource(R.string.set_autosave_interval), "${s.autosaveIntervalMinutes}", onIntervalClick)
     SettingsToggleRow(stringResource(R.string.set_file_filter), null, fileFilterOn, onSetFileFilter)
@@ -101,3 +101,10 @@ internal fun categoryTitle(category: SettingsCategory): String = when (category)
     SettingsCategory.FILES -> stringResource(R.string.cat_files_title)
     SettingsCategory.INFO -> stringResource(R.string.cat_info_title)
 }
+
+/** The stored "Auto" value shown in the UI language, like the choice dialogs do. */
+@Composable
+private fun autoLabel(value: String): String =
+    if (value == AUTO_VALUE) stringResource(R.string.linebreak_auto) else value
+
+private const val AUTO_VALUE = "Auto"

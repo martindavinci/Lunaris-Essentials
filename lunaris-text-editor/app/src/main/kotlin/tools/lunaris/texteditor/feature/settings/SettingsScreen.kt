@@ -42,6 +42,11 @@ import tools.lunaris.texteditor.feature.editor.toolbar.ToolbarConfigDialog
 import tools.lunaris.texteditor.settings.AppLocales
 import tools.lunaris.texteditor.settings.AppTheme
 import tools.lunaris.texteditor.settings.BackupCodec
+import tools.lunaris.texteditor.settings.MAX_BACKUP_BYTES
+import tools.lunaris.texteditor.settings.readBounded
+import android.widget.Toast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import tools.lunaris.texteditor.settings.EditorSettings
 import tools.lunaris.texteditor.settings.Suggestions
 
@@ -62,15 +67,26 @@ fun SettingsScreen(
     ) { uri ->
         if (uri != null) scope.launch {
             val json = BackupCodec.toJson(viewModel.buildBackup())
-            context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+            val written = runCatching {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } != null
+                }
+            }.getOrDefault(false)
+            if (!written) Toast.makeText(context, R.string.error_save_failed, Toast.LENGTH_LONG).show()
         }
     }
     val restoreLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) scope.launch {
-            val json = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
-            if (json != null) viewModel.applyBackup(BackupCodec.fromJson(json))
+            // Any file can be picked here: a wrong, damaged or huge one must not crash the app.
+            val backup = runCatching {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { readBounded(it, MAX_BACKUP_BYTES) }
+                }?.let { BackupCodec.fromJson(it.decodeToString()) }
+            }.getOrNull()
+            if (backup != null) viewModel.applyBackup(backup)
+            else Toast.makeText(context, R.string.error_open_failed, Toast.LENGTH_LONG).show()
         }
     }
 

@@ -3,6 +3,8 @@ package tools.lunaris.texteditor.data
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -12,7 +14,10 @@ import javax.inject.Singleton
 
 // Own DataStore file: per-file memory changes often (every tab switch / app stop) and shouldn't
 // rewrite settings, recents and the session each time.
-private val Context.fileMemoryStore by preferencesDataStore(name = "file_memory")
+private val Context.fileMemoryStore by preferencesDataStore(
+    name = "file_memory",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 @Singleton
 class FileMemoryPreferences @Inject constructor(

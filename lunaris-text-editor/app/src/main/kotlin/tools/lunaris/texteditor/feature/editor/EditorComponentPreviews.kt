@@ -46,7 +46,6 @@ private fun EditorTopBarPreview() {
             subtitle = "kotlin · not saved",
             saveEnabled = true,
             onMenu = {},
-            showMenu = true,
             onSearch = {},
             onSave = {},
             onOpenSheet = {},

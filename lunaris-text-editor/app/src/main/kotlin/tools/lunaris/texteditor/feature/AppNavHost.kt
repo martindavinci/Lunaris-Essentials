@@ -1,5 +1,6 @@
 package tools.lunaris.texteditor.feature
 
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -32,19 +33,24 @@ fun AppNavHost(openRequest: OpenRequest? = null, onOpenRequestHandled: () -> Uni
     NavHost(navController = nav, startDestination = Routes.EDITOR) {
         composable(Routes.EDITOR) {
             EditorScreen(
-                onNavigate = { route -> nav.navigate(route) },
+                onNavigate = { route ->
+                    // A double tap on Settings must not stack it twice.
+                    if (nav.currentBackStackEntry?.destination?.route == Routes.EDITOR) nav.navigate(route)
+                },
                 openRequest = openRequest,
                 onOpenRequestHandled = onOpenRequestHandled,
             )
         }
         composable(Routes.SETTINGS) {
             tools.lunaris.texteditor.feature.settings.SettingsScreen(
-                onBack = { nav.popBackStack() },
-                onOpenLicenses = { nav.navigate(Routes.LICENSES) },
+                // dropUnlessResumed: a second tap during the exit animation would pop the editor
+                // too and leave an empty screen.
+                onBack = dropUnlessResumed { nav.popBackStack() },
+                onOpenLicenses = dropUnlessResumed { nav.navigate(Routes.LICENSES) },
             )
         }
         composable(Routes.LICENSES) {
-            tools.lunaris.texteditor.feature.settings.LicensesScreen(onBack = { nav.popBackStack() })
+            tools.lunaris.texteditor.feature.settings.LicensesScreen(onBack = dropUnlessResumed { nav.popBackStack() })
         }
     }
 }

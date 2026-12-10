@@ -19,14 +19,16 @@ import tools.lunaris.texteditor.R
 private val RailWidth = 72.dp
 
 @Composable
-fun NavRail(selected: DrawerSection, onSelect: (DrawerSection) -> Unit, onSettings: () -> Unit) {
+fun NavRail(selected: DrawerSection, onSelect: (DrawerSection) -> Unit, onSettings: () -> Unit, showFolders: Boolean = true) {
     Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
         Column(
             Modifier.fillMaxHeight().width(RailWidth).padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             RailButton(Icons.Filled.History, stringResource(R.string.drawer_recents), selected == DrawerSection.RECENTS) { onSelect(DrawerSection.RECENTS) }
-            RailButton(Icons.Filled.Folder, stringResource(R.string.drawer_folders), selected == DrawerSection.FOLDERS) { onSelect(DrawerSection.FOLDERS) }
+            if (showFolders) {
+                RailButton(Icons.Filled.Folder, stringResource(R.string.drawer_folders), selected == DrawerSection.FOLDERS) { onSelect(DrawerSection.FOLDERS) }
+            }
             RailButton(Icons.Filled.Code, stringResource(R.string.drawer_extensions), selected == DrawerSection.EXTENSIONS) { onSelect(DrawerSection.EXTENSIONS) }
             Spacer(Modifier.weight(1f))
             RailButton(Icons.Filled.Settings, stringResource(R.string.menu_settings), selected = false) { onSettings() }

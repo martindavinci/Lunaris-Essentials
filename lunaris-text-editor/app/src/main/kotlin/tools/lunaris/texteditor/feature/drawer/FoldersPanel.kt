@@ -134,7 +134,10 @@ private fun FolderNodeMenu(
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(text = { Text(newFileT) }, onClick = { open = false; setPrompt(PendingPrompt(newFileT, ok, onCreateFile)) })
             DropdownMenuItem(text = { Text(newSubT) }, onClick = { open = false; setPrompt(PendingPrompt(newSubT, ok, onCreateFolder)) })
-            DropdownMenuItem(text = { Text(renameT) }, onClick = { open = false; setPrompt(PendingPrompt(renameT, ok, onRename, initial = node.name)) })
+            // A root's grant points at its old document id: renaming it would leave it empty.
+            if (node.depth > 0) {
+                DropdownMenuItem(text = { Text(renameT) }, onClick = { open = false; setPrompt(PendingPrompt(renameT, ok, onRename, initial = node.name)) })
+            }
             if (node.depth == 0) {
                 HorizontalDivider()
                 DropdownMenuItem(

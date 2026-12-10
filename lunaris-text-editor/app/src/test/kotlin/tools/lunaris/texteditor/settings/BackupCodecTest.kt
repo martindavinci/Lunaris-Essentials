@@ -21,4 +21,12 @@ class BackupCodecTest {
         assertThat(b.recents).isEmpty()
         assertThat(b.colorSchemeId).isEmpty()
     }
+
+    @Test fun readBounded_readsSmallInput() {
+        val bytes = ByteArray(20_000) { 1 }
+        assertThat(readBounded(bytes.inputStream(), 20_000).size).isEqualTo(20_000)
+    }
+    @Test(expected = java.io.IOException::class) fun readBounded_refusesLargerInput() {
+        readBounded(ByteArray(20_001).inputStream(), 20_000)
+    }
 }

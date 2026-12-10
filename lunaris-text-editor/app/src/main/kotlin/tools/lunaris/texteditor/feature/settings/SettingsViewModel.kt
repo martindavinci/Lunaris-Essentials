@@ -52,7 +52,8 @@ class SettingsViewModel @Inject constructor(
             settingsStore.update(backup.settings)
             if (backup.colorSchemeId.isNotBlank()) colorSchemeStore.setColorSchemeId(backup.colorSchemeId)
             backup.associations.forEach { (ext, langId) -> associationStore.put(ext, langId) }
-            backup.recents.forEach { recentsStore.touch(it) }
+            // touch() puts each entry first: oldest first keeps the backup's order.
+            backup.recents.reversed().forEach { recentsStore.touch(it) }
         }
     }
 

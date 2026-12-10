@@ -89,8 +89,10 @@ internal fun EditorScaffold(
             ModalDrawerSheet {
                 var section by rememberSaveable { mutableStateOf(DrawerSection.RECENTS) }
                 val treeState by folderTreeVm.state.collectAsStateWithLifecycle()
+                // The drawer always opens (it holds Settings); the setting only hides Folders.
                 DrawerShell(
                     section = section,
+                    showFolders = folderDrawerEnabled,
                     onSection = { section = it },
                     onSettings = {
                         scope.launch { drawerState.close() }
@@ -142,7 +144,6 @@ internal fun EditorScaffold(
                     subtitle = subtitle,
                     saveEnabled = state.dirty,
                     onMenu = { scope.launch { drawerState.open() } },
-                    showMenu = folderDrawerEnabled,
                     onSearch = { onMenuAction(EditorMenuAction.SEARCH) },
                     onSave = { onMenuAction(EditorMenuAction.SAVE) },
                     onOpenSheet = onOpenSheet,

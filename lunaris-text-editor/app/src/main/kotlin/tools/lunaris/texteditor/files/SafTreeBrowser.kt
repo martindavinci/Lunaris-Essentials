@@ -42,7 +42,15 @@ class SafTreeBrowser @Inject constructor(
 
     /** Create a text file named [name] under [parentRef]; returns its uri or null. */
     suspend fun createFile(parentRef: String, name: String): String? = withContext(Dispatchers.IO) {
-        runCatching { docFor(parentRef)?.createFile("text/plain", name)?.uri?.toString() }.getOrNull()
+        runCatching { docFor(parentRef)?.createFile(mimeFor(name), name)?.uri?.toString() }.getOrNull()
+    }
+
+    // The provider appends the extension of the MIME type when the name doesn't match it
+    // ("notes.md" as text/plain becomes "notes.md.txt"): use the type of the name's own extension,
+    // or one that has no extension to add.
+    private fun mimeFor(name: String): String {
+        val ext = name.substringAfterLast('.', "").lowercase()
+        return android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
     }
 
     /** Create a subfolder named [name] under [parentRef]; returns its uri or null. */

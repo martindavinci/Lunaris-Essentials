@@ -21,7 +21,10 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.LunarisTextEditor">
+            <!-- singleTask: "Open with" and Share reach the running editor through onNewIntent.
+                 A second instance would hold its own tabs and overwrite the saved session. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
