@@ -1,5 +1,8 @@
 package tools.lunaris.texteditor.editor
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import io.github.rosemoe.sora.widget.CodeEditor
 import tools.lunaris.texteditor.edit.ChangedSpan
 
@@ -11,8 +14,13 @@ import tools.lunaris.texteditor.edit.ChangedSpan
 class CodeEditorController {
     private var editor: CodeEditor? = null
 
-    fun bind(e: CodeEditor) { editor = e }
+    /** Goes up each time the editor shows another document, whose undo history may differ. */
+    var documentsShown by mutableIntStateOf(0)
+        private set
+
+    fun bind(e: CodeEditor) { editor = e; onDocumentShown() }
     fun unbind() { editor = null }
+    fun onDocumentShown() { documentsShown++ }
 
     fun cursorOffset(): Int {
         val e = editor ?: return 0

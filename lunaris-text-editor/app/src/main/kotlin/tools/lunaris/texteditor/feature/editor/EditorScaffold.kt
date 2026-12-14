@@ -199,6 +199,8 @@ internal fun EditorScaffold(
                 }
                 CodeEditorView(
                     text = state.text,
+                    documentKey = state.activeTabId,
+                    contentFor = viewModel::editorContent,
                     onTextChange = viewModel::onContentChanged,
                     scopeName = state.scopeName,
                     themeId = state.colorSchemeId,
@@ -214,7 +216,6 @@ internal fun EditorScaffold(
                     onGotoConsumed = viewModel::consumeGoToLine,
                     gotoOffset = state.pendingGoToOffset,
                     onGotoOffsetConsumed = viewModel::consumeGoToOffset,
-                    documentKey = state.activeTabId,
                     autoIndent = autoIndent,
                     inputType = inputType,
                     onReleaseCaret = viewModel::holdCaret,

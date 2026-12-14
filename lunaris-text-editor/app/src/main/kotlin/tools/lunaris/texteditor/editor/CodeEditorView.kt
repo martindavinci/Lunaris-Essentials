@@ -8,10 +8,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.rosemoe.sora.event.ContentChangeEvent
+import io.github.rosemoe.sora.event.LayoutStateChangeEvent
 import io.github.rosemoe.sora.lang.EmptyLanguage
 import io.github.rosemoe.sora.langs.textmate.TextMateColorScheme
 import io.github.rosemoe.sora.langs.textmate.TextMateLanguage
 import io.github.rosemoe.sora.langs.textmate.registry.ThemeRegistry
+import io.github.rosemoe.sora.text.Content
 import io.github.rosemoe.sora.widget.CodeEditor
 import tools.lunaris.texteditor.syntax.TextMateBootstrap
 import tools.lunaris.texteditor.ui.keepHolderVisibleToAccessibility
@@ -26,6 +28,10 @@ private const val LARGE_FILE_CHARS = 500_000
 @Composable
 fun CodeEditorView(
     text: String,
+    /** Identifies the document shown: a new one always reloads, even with the same text. */
+    documentKey: String,
+    /** The buffer to show for a document key and its text; it carries the undo history. */
+    contentFor: (String, String) -> Content,
     onTextChange: (String) -> Unit,
     scopeName: String?,
     themeId: String,
@@ -41,8 +47,6 @@ fun CodeEditorView(
     onGotoConsumed: () -> Unit = {},
     gotoOffset: Int? = null,
     onGotoOffsetConsumed: () -> Unit = {},
-    /** Identifies the document shown: a new one always reloads, even with the same text. */
-    documentKey: String? = null,
     autoIndent: Boolean = true,
     inputType: Int? = null,
     /** Caret offset when the view goes away (Settings, rotation), to put it back on return. */
@@ -73,7 +77,7 @@ fun CodeEditorView(
                     if (monospace) android.graphics.Typeface.MONOSPACE else android.graphics.Typeface.DEFAULT,
                 )
                 holder.appliedMono = monospace
-                editor.setText(text)
+                editor.setText(contentFor(documentKey, text), true, null)
                 holder.lastKnownText = text
                 holder.appliedDocumentKey = documentKey
                 editor.props.autoIndent = autoIndent
@@ -84,6 +88,13 @@ fun CodeEditorView(
                     val current = editor.text.toString()
                     holder.lastKnownText = current
                     holder.callback?.invoke(current)
+                }
+                editor.subscribeEvent(LayoutStateChangeEvent::class.java) { event, _ ->
+                    holder.layoutBusy = event.isLayoutBusy
+                    if (!event.isLayoutBusy && holder.revealAfterLayout) {
+                        holder.revealAfterLayout = false
+                        editor.ensureSelectionVisible()
+                    }
                 }
                 applyTheme(editor, themeId)
                 applyLanguage(editor, effectiveScope)
@@ -97,11 +108,15 @@ fun CodeEditorView(
             }
         },
         update = { editor ->
-            // A different tab with identical text still needs its own (empty) undo history.
+            var revealCaret = false
+            // A different tab with identical text still needs its own undo history.
             if (text != holder.lastKnownText || documentKey != holder.appliedDocumentKey) {
                 holder.lastKnownText = text
                 holder.appliedDocumentKey = documentKey
-                editor.setText(text)
+                editor.setText(contentFor(documentKey, text), true, null)
+                controller.onDocumentShown()
+                // The buffer brings its caret back, but setText scrolls to the top.
+                revealCaret = true
             }
             if (autoIndent != holder.appliedAutoIndent) {
                 editor.props.autoIndent = autoIndent
@@ -153,15 +168,20 @@ fun CodeEditorView(
                 // Mirrors CodeEditorController.goToLine: 1-based line, clamped to the line range.
                 val target = (gotoLine - 1).coerceIn(0, (editor.lineCount - 1).coerceAtLeast(0))
                 editor.setSelection(target, 0)
-                editor.ensureSelectionVisible()
+                revealCaret = true
                 onGotoConsumed()
             }
             if (gotoOffset != null) {
                 // Restore a remembered caret offset after the document text is in place.
                 val pos = editor.text.indexer.getCharPosition(gotoOffset.coerceIn(0, editor.text.length))
                 editor.setSelection(pos.line, pos.column)
-                editor.ensureSelectionVisible()
+                revealCaret = true
                 onGotoOffsetConsumed()
+            }
+            if (revealCaret) {
+                editor.ensureSelectionVisible()
+                // Word wrap measures the rows in the background: until then the target is wrong.
+                holder.revealAfterLayout = editor.isWordwrap && (holder.layoutBusy || !editor.isLaidOut)
             }
         },
         onRelease = { editor ->
@@ -191,6 +211,8 @@ private class EditorBinding {
     var onReleaseCaret: ((Int) -> Unit)? = null
     var lastKnownText: String = ""
     var appliedDocumentKey: String? = null
+    var layoutBusy = false
+    var revealAfterLayout = false
     var appliedAutoIndent: Boolean? = null
     var appliedInputType: Int? = null
     var appliedScope: String? = null

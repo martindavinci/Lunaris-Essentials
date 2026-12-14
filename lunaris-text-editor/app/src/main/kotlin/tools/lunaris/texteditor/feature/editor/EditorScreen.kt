@@ -178,11 +178,11 @@ fun EditorScreen(
     }
     val searchEngine = remember { SearchEngine() }
 
-    // Undo/redo availability, refreshed whenever the document text changes (typing, undo,
+    // Undo/redo availability, refreshed when another document is shown or its text changes (typing, undo,
     // redo, paste, load all flow through state.text). Drives the toolbar's enabled state.
     var canUndo by remember { mutableStateOf(false) }
     var canRedo by remember { mutableStateOf(false) }
-    LaunchedEffect(state.text, state.activeTabId) {
+    LaunchedEffect(state.text, editorController.documentsShown) {
         canUndo = editorController.canUndo()
         canRedo = editorController.canRedo()
     }

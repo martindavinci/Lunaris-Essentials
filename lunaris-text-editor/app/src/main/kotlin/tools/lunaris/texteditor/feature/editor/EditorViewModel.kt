@@ -3,6 +3,7 @@ package tools.lunaris.texteditor.feature.editor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.rosemoe.sora.text.Content
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +35,7 @@ import tools.lunaris.texteditor.feature.editor.toolbar.ToolbarConfig
 import tools.lunaris.texteditor.document.DocumentSession
 import tools.lunaris.texteditor.document.LineEnding
 import tools.lunaris.texteditor.document.OpenDocuments
+import tools.lunaris.texteditor.editor.EditorContents
 import tools.lunaris.texteditor.file.FileRef
 import tools.lunaris.texteditor.file.FileTooLargeException
 import tools.lunaris.texteditor.syntax.CharsetCatalog
@@ -72,6 +74,8 @@ class EditorViewModel @Inject constructor(
     // Per-uri caret offset, remembered when a file is left (closed, switched away from, app
     // stopped) so reopening it — also after a restart — lands the cursor where it was.
     private val cursors = RememberedCursors(fileMemory)
+    // Kept here so undo outlives a tab switch, a rotation and a visit to Settings.
+    private val editorContents = EditorContents()
     private val _state = MutableStateFlow(EditorUiState(colorSchemeId = colorSchemeId))
     val state: StateFlow<EditorUiState> = _state.asStateFlow()
 
@@ -164,6 +168,15 @@ class EditorViewModel @Inject constructor(
     }
 
     fun onContentChanged(text: String) = mutate { it.updateActive { s -> s.copy(text = text) } }
+
+    /** The editor buffer of tab [tabId], with its undo history when [text] is still its text. */
+    fun editorContent(tabId: String, text: String): Content {
+        forgetClosedTabs()
+        return editorContents.contentFor(tabId, text)
+    }
+
+    private fun forgetClosedTabs() = editorContents.retain(docs.value.sessions.map { it.id }.toSet())
+
     fun newTab() = mutate { it.opened(DocumentSession(id = newId(), lineEnding = parseLineEnding(currentSettings.defaultLineEnding))) }
 
     /** Opens shared text (ACTION_SEND) in a new tab. Left dirty so Save offers to write it out. */
@@ -197,6 +210,7 @@ class EditorViewModel @Inject constructor(
                 ?.let { cursors.remember(it, cursorOffset, viewModelScope) }
         }
         mutate { it.closed(id, freshId = newId()) }
+        forgetClosedTabs()
     }
 
     fun openFile(ref: FileRef, gotoLine: Int? = null, readOnly: Boolean = false) {

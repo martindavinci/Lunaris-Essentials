@@ -638,4 +638,23 @@ class EditorViewModelTest {
         assertThat(vm.searchHistory.value).isEmpty()
         job.cancel()
     }
+
+    @Test
+    fun editorContent_keepsUndoAcrossTabs_untilTheTabCloses() = runTest {
+        val vm = newVm()
+        advanceUntilIdle()
+        val first = vm.state.value.activeTabId
+        val content = vm.editorContent(first, "")
+        content.insert(0, 0, "typed")
+        vm.onContentChanged("typed")
+        vm.newTab()
+        vm.editorContent(vm.state.value.activeTabId, "")
+
+        vm.switchTab(first)
+        assertThat(vm.editorContent(first, vm.state.value.text)).isSameInstanceAs(content)
+        assertThat(content.canUndo()).isTrue()
+
+        vm.closeTab(first)
+        assertThat(vm.editorContent(first, "typed")).isNotSameInstanceAs(content)
+    }
 }
