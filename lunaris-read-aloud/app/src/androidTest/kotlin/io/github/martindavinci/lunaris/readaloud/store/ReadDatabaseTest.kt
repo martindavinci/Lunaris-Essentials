@@ -21,7 +21,7 @@ class ReadDatabaseTest {
         DocumentRecord(title = "t", format = Format.PASTED, uri = null, privateFile = null, fingerprint = "f", lang = "it"),
     )
 
-    @Test fun removingADocument_removesItsRows() = runBlocking {
+    @Test fun removingADocument_removesItsRows() = runBlocking<Unit> {
         val id = document()
         store.writeSection(id, 0, "Uno", listOf(StoredBlock(BlockKind.PARAGRAPH, 0, "Testo.", listOf(0..5), anchor = "0")))
         store.addBookmark(id, Place(0, 0, 0), "Testo.")
@@ -31,7 +31,7 @@ class ReadDatabaseTest {
         assertThat(store.sections(id)).isEmpty()
     }
 
-    @Test fun search_takesPercentLiterally() = runBlocking {
+    @Test fun search_takesPercentLiterally() = runBlocking<Unit> {
         val id = document()
         store.writeSection(id, 0, null, listOf(
             StoredBlock(BlockKind.PARAGRAPH, 0, "Sconto del 50% oggi.", listOf(0..19), anchor = "0"),
