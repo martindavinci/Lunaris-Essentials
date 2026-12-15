@@ -1,0 +1,25 @@
+<resources>
+    <string name="reader_not_spoken">Skipped by the voice</string>
+    <string name="reader_back_to_voice">Back to the voice</string>
+    <string name="reader_text_size">Text size</string>
+    <string name="reader_text_sample">The ferry docked shortly after noon.</string>
+    <string name="reader_resumes_from">Resumes from «%1$s»</string>
+    <string name="reader_sentence_of">Sentence %1$d of %2$d</string>
+    <string name="player_prev_chapter">Previous chapter</string>
+    <string name="player_next_chapter">Next chapter</string>
+    <string name="player_prev_sentence">Previous sentence</string>
+    <string name="player_next_sentence">Next sentence</string>
+    <string name="player_speed_hint">Speed · Boost is switched on from the reader\'s chip</string>
+    <string name="player_normal">Normal</string>
+    <string name="player_slower">Slower by 0.1</string>
+    <string name="player_faster">Faster by 0.1</string>
+    <string name="player_timer">Sleep timer</string>
+    <string name="timer_off">Off</string>
+    <string name="timer_minutes">%1$d min</string>
+    <string name="timer_chapter_end">End of chapter</string>
+    <string name="player_stop">Stop reading</string>
+    <plurals name="reader_minutes">
+        <item quantity="one">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+</resources>

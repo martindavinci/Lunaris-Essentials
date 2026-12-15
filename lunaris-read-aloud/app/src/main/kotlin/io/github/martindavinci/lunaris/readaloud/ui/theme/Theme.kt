@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import io.github.martindavinci.lunaris.readaloud.settings.ThemeMode
 
 private const val TILE_ALPHA = 0.14f
@@ -70,6 +71,12 @@ private val LightColors = lightColorScheme(
 
 /** The soft square behind an icon. */
 val ColorScheme.iconTile: Color get() = primary.copy(alpha = TILE_ALPHA)
+
+private const val DARK_LUMINANCE = 0.5f
+
+/** Behind and on the sentence being read: violet on both themes, with the contrast tested in ThemeContrastTest. */
+val ColorScheme.sentence: Color get() = if (background.luminance() < DARK_LUMINANCE) ReadSentence else ReadLightSentence
+val ColorScheme.onSentence: Color get() = if (background.luminance() < DARK_LUMINANCE) ReadOnSentence else ReadLightOnSentence
 
 
 @Composable

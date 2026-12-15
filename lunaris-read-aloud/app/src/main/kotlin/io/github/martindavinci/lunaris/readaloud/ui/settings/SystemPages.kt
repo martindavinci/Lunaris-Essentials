@@ -7,7 +7,7 @@ import android.net.Uri
 import android.provider.Settings
 
 /** Android's own pages the settings link to: the voice engine and this app's battery limits. */
-internal object SystemPages {
+object SystemPages {
     private const val TTS_SETTINGS = "com.android.settings.TTS_SETTINGS"
     private const val PACKAGE = "package"
 

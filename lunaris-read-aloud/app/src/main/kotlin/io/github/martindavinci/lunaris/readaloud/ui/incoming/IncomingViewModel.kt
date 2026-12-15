@@ -13,7 +13,10 @@ import io.github.martindavinci.lunaris.readaloud.service.ReadingControls
 import javax.inject.Inject
 import javax.inject.Named
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -57,6 +60,10 @@ class IncomingViewModel @Inject constructor(
     private val _state = MutableStateFlow(IncomingUiState())
     val state: StateFlow<IncomingUiState> = _state.asStateFlow()
     private var pending: String? = null
+    private val _openReader = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** A text or file just started reading: the reading screen opens. */
+    val openReader: SharedFlow<Unit> = _openReader.asSharedFlow()
 
     fun receive(request: IncomingText.Request) {
         when (val incoming = IncomingText.classify(request)) {
@@ -70,7 +77,10 @@ class IncomingViewModel @Inject constructor(
     fun openFile(uri: String, mime: String?) {
         viewModelScope.launch {
             when (val outcome = sources.open(uri, mime)) {
-                is OpenOutcome.Opened -> controls.play(outcome.docId, null)
+                is OpenOutcome.Opened -> {
+                    controls.play(outcome.docId, null)
+                    _openReader.tryEmit(Unit)
+                }
                 OpenOutcome.Unsupported -> notice(IncomingNotice.UNSUPPORTED)
                 OpenOutcome.TooBig -> notice(IncomingNotice.TOO_BIG)
                 OpenOutcome.Unreadable -> notice(IncomingNotice.UNREADABLE)
@@ -116,7 +126,10 @@ class IncomingViewModel @Inject constructor(
         _state.value = _state.value.copy(offer = null)
         viewModelScope.launch {
             val id = importer.paste(text, untitled)
-            if (play) controls.play(id, null)
+            if (play) {
+                controls.play(id, null)
+                _openReader.tryEmit(Unit)
+            }
         }
     }
 

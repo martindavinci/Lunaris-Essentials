@@ -1,0 +1,24 @@
+<resources>
+    <string name="reader_not_spoken">음성은 건너뜁니다</string>
+    <string name="reader_back_to_voice">음성 위치로 돌아가기</string>
+    <string name="reader_text_size">글자 크기</string>
+    <string name="reader_text_sample">여객선은 정오가 조금 지나 부두에 닿았다.</string>
+    <string name="reader_resumes_from">\'%1$s\'부터 다시 시작</string>
+    <string name="reader_sentence_of">%2$d개 중 %1$d번째 문장</string>
+    <string name="player_prev_chapter">이전 장</string>
+    <string name="player_next_chapter">다음 장</string>
+    <string name="player_prev_sentence">이전 문장</string>
+    <string name="player_next_sentence">다음 문장</string>
+    <string name="player_speed_hint">속도 · 부스트는 리더의 칩으로 켭니다</string>
+    <string name="player_normal">보통</string>
+    <string name="player_slower">0.1 느리게</string>
+    <string name="player_faster">0.1 빠르게</string>
+    <string name="player_timer">수면 타이머</string>
+    <string name="timer_off">끄기</string>
+    <string name="timer_minutes">%1$d분</string>
+    <string name="timer_chapter_end">장 끝</string>
+    <string name="player_stop">읽기 중지</string>
+    <plurals name="reader_minutes">
+        <item quantity="other">%1$d분</item>
+    </plurals>
+</resources>

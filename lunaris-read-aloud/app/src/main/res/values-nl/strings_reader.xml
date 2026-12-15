@@ -1,0 +1,25 @@
+<resources>
+    <string name="reader_not_spoken">De stem slaat dit over</string>
+    <string name="reader_back_to_voice">Terug naar de stem</string>
+    <string name="reader_text_size">Tekstgrootte</string>
+    <string name="reader_text_sample">De veerboot legde kort na het middaguur aan.</string>
+    <string name="reader_resumes_from">Gaat verder bij ‘%1$s’</string>
+    <string name="reader_sentence_of">Zin %1$d van %2$d</string>
+    <string name="player_prev_chapter">Vorig hoofdstuk</string>
+    <string name="player_next_chapter">Volgend hoofdstuk</string>
+    <string name="player_prev_sentence">Vorige zin</string>
+    <string name="player_next_sentence">Volgende zin</string>
+    <string name="player_speed_hint">Snelheid · Boost zet je aan met de chip in de lezer</string>
+    <string name="player_normal">Normaal</string>
+    <string name="player_slower">0,1 langzamer</string>
+    <string name="player_faster">0,1 sneller</string>
+    <string name="player_timer">Slaaptimer</string>
+    <string name="timer_off">Uit</string>
+    <string name="timer_minutes">%1$d min</string>
+    <string name="timer_chapter_end">Einde hoofdstuk</string>
+    <string name="player_stop">Voorlezen stoppen</string>
+    <plurals name="reader_minutes">
+        <item quantity="one">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+</resources>

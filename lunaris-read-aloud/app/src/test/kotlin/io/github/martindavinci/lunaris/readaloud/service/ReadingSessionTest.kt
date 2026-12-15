@@ -126,6 +126,17 @@ class ReadingSessionTest {
         assertThat(session.state.value.status).isEqualTo(Status.Playing)
     }
 
+    @Test fun stop_saysStopped_untilTheNextPlay() = runTest(UnconfinedTestDispatcher()) {
+        val session = session()
+        val id = document()
+        session.play(id, null)
+        assertThat(session.state.value.stopped).isFalse()
+        session.stop()
+        assertThat(session.state.value.stopped).isTrue()
+        session.play(id, null)
+        assertThat(session.state.value.stopped).isFalse()
+    }
+
     @Test fun tapWhilePaused_movesTheResumePoint() = runTest(UnconfinedTestDispatcher()) {
         val session = session()
         session.play(document(), null)

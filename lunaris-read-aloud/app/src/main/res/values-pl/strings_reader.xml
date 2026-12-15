@@ -1,0 +1,27 @@
+<resources>
+    <string name="reader_not_spoken">Głos to pomija</string>
+    <string name="reader_back_to_voice">Wróć do głosu</string>
+    <string name="reader_text_size">Rozmiar tekstu</string>
+    <string name="reader_text_sample">Prom przybił do brzegu tuż po południu.</string>
+    <string name="reader_resumes_from">Wznowi od „%1$s”</string>
+    <string name="reader_sentence_of">Zdanie %1$d z %2$d</string>
+    <string name="player_prev_chapter">Poprzedni rozdział</string>
+    <string name="player_next_chapter">Następny rozdział</string>
+    <string name="player_prev_sentence">Poprzednie zdanie</string>
+    <string name="player_next_sentence">Następne zdanie</string>
+    <string name="player_speed_hint">Prędkość · Boost włączasz chipem w czytniku</string>
+    <string name="player_normal">Zwykła</string>
+    <string name="player_slower">Wolniej o 0,1</string>
+    <string name="player_faster">Szybciej o 0,1</string>
+    <string name="player_timer">Wyłącznik czasowy</string>
+    <string name="timer_off">Wył.</string>
+    <string name="timer_minutes">%1$d min</string>
+    <string name="timer_chapter_end">Koniec rozdziału</string>
+    <string name="player_stop">Zakończ czytanie</string>
+    <plurals name="reader_minutes">
+        <item quantity="one">%1$d min</item>
+        <item quantity="few">%1$d min</item>
+        <item quantity="many">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+</resources>

@@ -15,7 +15,6 @@ import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.martindavinci.lunaris.readaloud.MainActivity
 import io.github.martindavinci.lunaris.readaloud.R
-import io.github.martindavinci.lunaris.readaloud.player.Status
 import javax.inject.Inject
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -41,10 +40,12 @@ class ReadingService : MediaSessionService() {
         )
         val session = MediaSession.Builder(this, player).setCallback(Callback()).setSessionActivity(open).build()
         media = session
+        // Nothing binds this service: the reading starts it. Without this the notification never shows.
+        addSession(session)
         scope.launch {
             reading.state.collect { ui ->
                 session.setMediaButtonPreferences(buttons(ui.boostOn))
-                if (ui.status == Status.Idle && !isPlaybackOngoing) stopSelf()
+                if (ui.stopped) stopSelf()
             }
         }
     }
@@ -70,7 +71,7 @@ class ReadingService : MediaSessionService() {
             .setCustomIconResId(if (boostOn) R.drawable.ic_boost_on else R.drawable.ic_boost)
             .setDisplayName(getString(R.string.action_boost))
             .setSessionCommand(SessionCommand(BOOST, Bundle.EMPTY))
-            .setSlots(CommandButton.SLOT_FORWARD_SECONDARY)
+            .setSlots(CommandButton.SLOT_OVERFLOW)
             .build(),
         CommandButton.Builder(CommandButton.ICON_STOP)
             .setDisplayName(getString(R.string.action_stop))

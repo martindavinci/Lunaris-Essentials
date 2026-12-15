@@ -13,7 +13,10 @@ import io.github.martindavinci.lunaris.readaloud.store.SentenceStore
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -68,6 +71,10 @@ class LibraryViewModel internal constructor(
         this(store, controls, files, marker, Dispatchers.IO)
 
     private val local = MutableStateFlow(Local(killed = marker.takeAtLaunch()))
+    private val _openReader = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Once per document started from here: the reading screen opens. */
+    val openReader: SharedFlow<Unit> = _openReader.asSharedFlow()
 
     // Checking files asks other apps' providers: never on the main thread.
     private val rows = store.documents().map { docs -> withContext(io) { docs.map(::row) } }
@@ -84,6 +91,7 @@ class LibraryViewModel internal constructor(
                     store.setLanguage(action.id, action.lang)
                     local.value = local.value.copy(languageFor = null)
                     controls.play(action.id, null)
+                    _openReader.tryEmit(Unit)
                 }
                 LibraryAction.CancelLanguage -> local.value = local.value.copy(languageFor = null)
                 is LibraryAction.Remove -> {
@@ -108,6 +116,7 @@ class LibraryViewModel internal constructor(
             return
         }
         controls.play(id, null)
+        _openReader.tryEmit(Unit)
     }
 
     private fun row(doc: DocumentRecord) = LibraryRow(

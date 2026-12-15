@@ -1,0 +1,24 @@
+<resources>
+    <string name="reader_not_spoken">语音会跳过</string>
+    <string name="reader_back_to_voice">回到朗读位置</string>
+    <string name="reader_text_size">文字大小</string>
+    <string name="reader_text_sample">渡轮在中午刚过时靠岸。</string>
+    <string name="reader_resumes_from">从“%1$s”继续</string>
+    <string name="reader_sentence_of">第 %1$d 句，共 %2$d 句</string>
+    <string name="player_prev_chapter">上一章</string>
+    <string name="player_next_chapter">下一章</string>
+    <string name="player_prev_sentence">上一句</string>
+    <string name="player_next_sentence">下一句</string>
+    <string name="player_speed_hint">速度 · 在阅读器的标签中开启加速</string>
+    <string name="player_normal">正常</string>
+    <string name="player_slower">减慢 0.1</string>
+    <string name="player_faster">加快 0.1</string>
+    <string name="player_timer">睡眠定时器</string>
+    <string name="timer_off">关闭</string>
+    <string name="timer_minutes">%1$d 分钟</string>
+    <string name="timer_chapter_end">本章结束</string>
+    <string name="player_stop">停止朗读</string>
+    <plurals name="reader_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+</resources>

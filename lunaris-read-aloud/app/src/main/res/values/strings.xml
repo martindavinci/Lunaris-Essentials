@@ -4,4 +4,5 @@
     <string name="format_epub" translatable="false">EPUB</string>
     <string name="format_pdf" translatable="false">PDF</string>
     <string name="rate_value" translatable="false">%1$.1fx</string>
+    <string name="progress_percent" translatable="false">%1$d%%</string>
 </resources>

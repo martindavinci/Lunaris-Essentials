@@ -1,0 +1,24 @@
+<resources>
+    <string name="reader_not_spoken">音声では読み飛ばします</string>
+    <string name="reader_back_to_voice">音声の位置に戻る</string>
+    <string name="reader_text_size">文字サイズ</string>
+    <string name="reader_text_sample">フェリーは正午過ぎに着岸した。</string>
+    <string name="reader_resumes_from">「%1$s」から再開</string>
+    <string name="reader_sentence_of">%2$d 文中 %1$d 文目</string>
+    <string name="player_prev_chapter">前の章</string>
+    <string name="player_next_chapter">次の章</string>
+    <string name="player_prev_sentence">前の文</string>
+    <string name="player_next_sentence">次の文</string>
+    <string name="player_speed_hint">速度 · ブーストはリーダーのチップでオン</string>
+    <string name="player_normal">通常</string>
+    <string name="player_slower">0.1 遅く</string>
+    <string name="player_faster">0.1 速く</string>
+    <string name="player_timer">スリープタイマー</string>
+    <string name="timer_off">オフ</string>
+    <string name="timer_minutes">%1$d 分</string>
+    <string name="timer_chapter_end">章の終わり</string>
+    <string name="player_stop">読み上げを終了</string>
+    <plurals name="reader_minutes">
+        <item quantity="other">%1$d 分</item>
+    </plurals>
+</resources>

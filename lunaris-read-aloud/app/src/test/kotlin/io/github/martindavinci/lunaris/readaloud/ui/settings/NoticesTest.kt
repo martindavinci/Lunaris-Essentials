@@ -26,6 +26,11 @@ class NoticesTest {
         assertThat(notices).contains("Copyright (c) 2015, Atlassian Pty Ltd")
     }
 
+    @Test fun includesTheFontLicense() {
+        assertThat(notices).contains("Literata")
+        assertThat(notices).contains("SIL OPEN FONT LICENSE Version 1.1")
+    }
+
     @Test fun includesTheApacheLicense() {
         assertThat(notices).contains("Apache License\n                           Version 2.0")
         assertThat(notices).contains("END OF TERMS AND CONDITIONS")

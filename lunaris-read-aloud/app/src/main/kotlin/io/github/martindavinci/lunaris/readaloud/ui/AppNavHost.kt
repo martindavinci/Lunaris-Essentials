@@ -3,7 +3,9 @@ package io.github.martindavinci.lunaris.readaloud.ui
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -12,12 +14,19 @@ import io.github.martindavinci.lunaris.readaloud.ui.incoming.IncomingAction
 import io.github.martindavinci.lunaris.readaloud.ui.incoming.IncomingDialogs
 import io.github.martindavinci.lunaris.readaloud.ui.incoming.IncomingViewModel
 import io.github.martindavinci.lunaris.readaloud.ui.library.LibraryRoute
+import io.github.martindavinci.lunaris.readaloud.ui.reader.ReaderRoute
+import io.github.martindavinci.lunaris.readaloud.ui.settings.SystemPages
 import io.github.martindavinci.lunaris.readaloud.ui.settings.SettingsRoute
 
 @Composable
 fun AppNavHost(incoming: IncomingViewModel) {
     val nav = rememberNavController()
     val incomingState by incoming.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val openReader = {
+        if (nav.currentDestination?.route != Routes.READER) nav.navigate(Routes.READER) { launchSingleTop = true }
+    }
+    LaunchedEffect(incoming) { incoming.openReader.collect { openReader() } }
     Surface(color = MaterialTheme.colorScheme.background) {
         NavHost(navController = nav, startDestination = Routes.LIBRARY) {
             composable(Routes.LIBRARY) {
@@ -25,7 +34,13 @@ fun AppNavHost(incoming: IncomingViewModel) {
                     onOpenSettings = { nav.navigate(Routes.SETTINGS) },
                     onOpenFile = { uri -> incoming.openFile(uri, null) },
                     onPaste = { incoming.onAction(IncomingAction.Paste) },
-                    onOpenReader = {},
+                    onOpenReader = openReader,
+                )
+            }
+            composable(Routes.READER) { entry ->
+                ReaderRoute(
+                    onBack = { if (nav.currentBackStackEntry == entry) nav.popBackStack() },
+                    onOpenVoice = { SystemPages.openVoices(context) },
                 )
             }
             composable(Routes.SETTINGS) { entry ->
@@ -41,4 +56,5 @@ fun AppNavHost(incoming: IncomingViewModel) {
 object Routes {
     const val LIBRARY = "library"
     const val SETTINGS = "settings"
+    const val READER = "reader"
 }

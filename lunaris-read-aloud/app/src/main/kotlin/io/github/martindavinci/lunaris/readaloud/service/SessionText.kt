@@ -28,19 +28,21 @@ data class SessionUi(
     val rate: Float = 1f,
     val place: Place? = null,
     val onFallbackVoice: Boolean = false,
+    /** The person stopped the reading: the notification and the service go away. */
+    val stopped: Boolean = false,
 ) {
     val reading: Boolean get() = action == UiAction.PAUSE
 }
 
 object SessionText {
-    fun ui(doc: DocumentRecord?, sections: List<SectionInfo>, state: ReadingState, nav: Navigator): SessionUi {
+    fun ui(doc: DocumentRecord?, sections: List<SectionInfo>, state: ReadingState, nav: Navigator, stopped: Boolean): SessionUi {
         val place = state.place
         return SessionUi(
             docId = doc?.id, title = doc?.title.orEmpty(), chapter = sections.getOrNull(place.section)?.title,
             status = state.status, stateTitle = title(state.status),
             detail = if (nav.isEmpty) "" else nav.text(nav.nearest(place)), action = action(state.status),
             progress = nav.progress(place), boostOn = state.boostOn, rate = state.rate, place = place,
-            onFallbackVoice = state.onFallbackVoice,
+            onFallbackVoice = state.onFallbackVoice, stopped = stopped,
         )
     }
 

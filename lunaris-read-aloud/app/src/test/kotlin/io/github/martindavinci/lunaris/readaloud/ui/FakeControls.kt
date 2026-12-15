@@ -14,6 +14,8 @@ class FakeControls : ReadingControls {
     override val state = MutableStateFlow(SessionUi())
     override val log = EventLog { 0L }
     val played = mutableListOf<Long>()
+    val tapped = mutableListOf<Place>()
+    var sleep: Long? = null
     var paused = 0
 
     fun reading(title: String) {
@@ -29,8 +31,12 @@ class FakeControls : ReadingControls {
         paused++
     }
     override suspend fun stop() = Unit
-    override suspend fun tap(place: Place) = Unit
+    override suspend fun tap(place: Place) {
+        tapped += place
+    }
     override suspend fun skip(step: Step, forward: Boolean) = Unit
     override suspend fun toggleBoost() = Unit
-    override suspend fun setSleepTimer(millis: Long?) = Unit
+    override suspend fun setSleepTimer(millis: Long?) {
+        sleep = millis
+    }
 }

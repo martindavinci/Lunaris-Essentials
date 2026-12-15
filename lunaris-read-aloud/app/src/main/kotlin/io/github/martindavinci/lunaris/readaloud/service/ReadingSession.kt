@@ -64,6 +64,7 @@ class ReadingSession(
     private var sourceJob: Job? = null
     private var ticker: Job? = null
     private var alarmOn = true
+    private var stopped = false
 
     init {
         scope.launch {
@@ -106,6 +107,7 @@ class ReadingSession(
         hooks.reading(false)
         hooks.holdFocus(false)
         reading = reading?.copy(status = Status.Idle)
+        stopped = true
         publish()
     }
 
@@ -183,6 +185,7 @@ class ReadingSession(
         val (next, commands) = machine.reduce(current, event, clock())
         reading = next
         for (command in commands) run(command)
+        if (next.isActive) stopped = false
         if (next.isActive != wasActive) activeChanged(next.isActive)
         publish()
     }
@@ -224,7 +227,7 @@ class ReadingSession(
 
     private fun publish() {
         val current = reading ?: return
-        _state.value = SessionText.ui(doc, sections, current, navigator.of(current.book))
+        _state.value = SessionText.ui(doc, sections, current, navigator.of(current.book), stopped)
     }
 
     private companion object {

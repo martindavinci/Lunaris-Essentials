@@ -1,0 +1,26 @@
+<resources>
+    <string name="reader_not_spoken">La voce lo salta</string>
+    <string name="reader_back_to_voice">Torna alla voce</string>
+    <string name="reader_text_size">Dimensione del testo</string>
+    <string name="reader_text_sample">Il traghetto attraccò poco dopo mezzogiorno.</string>
+    <string name="reader_resumes_from">Riparte da «%1$s»</string>
+    <string name="reader_sentence_of">Frase %1$d di %2$d</string>
+    <string name="player_prev_chapter">Capitolo precedente</string>
+    <string name="player_next_chapter">Capitolo successivo</string>
+    <string name="player_prev_sentence">Frase precedente</string>
+    <string name="player_next_sentence">Frase successiva</string>
+    <string name="player_speed_hint">Velocità · Boost si accende dal chip del lettore</string>
+    <string name="player_normal">Normale</string>
+    <string name="player_slower">Più lenta di 0,1</string>
+    <string name="player_faster">Più veloce di 0,1</string>
+    <string name="player_timer">Timer di spegnimento</string>
+    <string name="timer_off">Off</string>
+    <string name="timer_minutes">%1$d min</string>
+    <string name="timer_chapter_end">Fine capitolo</string>
+    <string name="player_stop">Interrompi la lettura</string>
+    <plurals name="reader_minutes">
+        <item quantity="one">%1$d min</item>
+        <item quantity="many">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+</resources>
