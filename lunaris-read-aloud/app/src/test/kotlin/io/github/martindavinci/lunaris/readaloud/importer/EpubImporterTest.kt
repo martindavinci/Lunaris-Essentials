@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -27,13 +28,22 @@ class EpubImporterTest {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val arrived = mutableListOf<Long>()
 
-    /** Reads each chapter's <p> and <h2> as blocks; fails from [failFrom] on, as a page that stopped answering. */
-    private inner class FakeReaders(private val failFrom: Int = Int.MAX_VALUE) : SectionReaders {
+    /**
+     * Reads each chapter's <p> and <h2> as blocks; fails from [failFrom] on, as a page that stopped answering,
+     * throws from [throwFrom] on, and calls [onRead] with the count of chapters read so far.
+     */
+    private inner class FakeReaders(
+        private val failFrom: Int = Int.MAX_VALUE,
+        private val throwFrom: Int = Int.MAX_VALUE,
+        private val onRead: suspend (Int) -> Unit = {},
+    ) : SectionReaders {
         val read = mutableListOf<String>()
         override suspend fun open(archive: SafeArchive) = object : SectionReader {
             override suspend fun read(request: SectionRequest): SectionOutcome {
                 if (read.size >= failFrom) return SectionOutcome.Failed(IngestProtocol.NO_ANSWER)
+                check(read.size < throwFrom) { "the page crashed" }
                 read += request.path
+                onRead(read.size)
                 val body = archive.text(request.path).orEmpty()
                 val blocks = TAG.findAll(body).map { m ->
                     RawBlock(if (m.groupValues[1] == "h2") BlockKind.HEADING else BlockKind.PARAGRAPH, if (m.groupValues[1] == "h2") 2 else 0, m.groupValues[2])
@@ -52,14 +62,15 @@ class EpubImporterTest {
     @After fun close() = runBlocking { scope.coroutineContext.job.cancelAndJoin() }
 
     /** Waits for every import job, those started by other jobs too. */
-    private fun finished(id: Long) = runBlocking {
+    private fun allDone() = runBlocking {
         while (true) {
             val active = scope.coroutineContext.job.children.filter { it.isActive }.toList()
             if (active.isEmpty()) break
             active.forEach { it.join() }
         }
-        store.document(id)!!
     }
+
+    private fun finished(id: Long) = allDone().let { runBlocking { store.document(id)!! } }
 
     @Test fun chapters_becomeSections_withTheirNavTitles() = runBlocking<Unit> {
         val file = epub(EpubFixture.chapters("<h2>Uno</h2><p>Prima frase. Seconda.</p>", "<p>Terza frase.</p>"))
@@ -108,12 +119,15 @@ class EpubImporterTest {
     }
 
     @Test fun pageStopsMidBook_keepsWhatWasRead_andResumesFromThere() = runBlocking<Unit> {
-        val file = epub(EpubFixture.chapters("<p>Uno.</p>", "<p>Due.</p>", "<p>Tre.</p>"))
+        val chapters = EpubFixture.chapters("<p>Uno.</p>", "<p>Due.</p>", "<p>Tre.</p>")
+        val file = epub(chapters)
         val id = (importer(FakeReaders(failFrom = 2)).import(file, "x", null, "f") as EpubResult.Started).docId
         assertThat(finished(id).status).isEqualTo(ImportStatus.Partial(IngestProtocol.NO_ANSWER))
         assertThat(store.sections(id)).hasSize(2)
 
+        // As if Android had stopped the app there: still Importing, its copy still on disk.
         store.finish(id, ImportStatus.Importing)
+        EpubFixture.write(file, chapters)
         val again = FakeReaders()
         importer(again).resume(id, file)
         assertThat(finished(id).status).isEqualTo(ImportStatus.Ready)
@@ -122,10 +136,12 @@ class EpubImporterTest {
     }
 
     @Test fun unfinishedImports_goOnAtStart() = runBlocking<Unit> {
-        val file = epub(EpubFixture.chapters("<p>Uno.</p>", "<p>Due.</p>"))
+        val chapters = EpubFixture.chapters("<p>Uno.</p>", "<p>Due.</p>")
+        val file = epub(chapters)
         val id = (importer(FakeReaders(failFrom = 1)).import(file, "x", null, "f") as EpubResult.Started).docId
         finished(id)
         store.finish(id, ImportStatus.Importing)
+        EpubFixture.write(file, chapters)
         importer(FakeReaders()).resumeUnfinished()
         assertThat(finished(id).status).isEqualTo(ImportStatus.Ready)
         assertThat(store.sections(id)).hasSize(2)
@@ -139,6 +155,39 @@ class EpubImporterTest {
         file.delete()
         importer(FakeReaders()).resumeUnfinished()
         assertThat(finished(id).status).isEqualTo(ImportStatus.Partial(EpubImporter.SOURCE_GONE))
+    }
+
+    @Test fun bookRemovedWhileImporting_stopsAndLeavesNothing() = runBlocking<Unit> {
+        val file = epub(EpubFixture.chapters("<p>Uno.</p>", "<p>Due.</p>", "<p>Tre.</p>"))
+        val readers = FakeReaders(onRead = { count -> if (count == 2) store.documents().first().forEach { store.remove(it.id) } })
+        val id = (importer(readers).import(file, "x", null, "f") as EpubResult.Started).docId
+        allDone()
+        assertThat(readers.read).hasSize(2)
+        assertThat(store.sections(id)).isEmpty()
+        assertThat(file.exists()).isFalse()
+    }
+
+    @Test fun pageThatCrashes_endsTheImportWithWhatWasRead() = runBlocking<Unit> {
+        val file = epub(EpubFixture.chapters("<p>Uno.</p>", "<p>Due.</p>"))
+        val id = (importer(FakeReaders(throwFrom = 1)).import(file, "x", null, "f") as EpubResult.Started).docId
+        assertThat(finished(id).status).isInstanceOf(ImportStatus.Partial::class.java)
+        assertThat(file.exists()).isFalse()
+    }
+
+    @Test fun partialImport_deletesItsCopy() = runBlocking<Unit> {
+        val file = epub(EpubFixture.chapters("<p>Uno.</p>", "<p>Due.</p>"))
+        val id = (importer(FakeReaders(failFrom = 1)).import(file, "x", null, "f") as EpubResult.Started).docId
+        finished(id)
+        assertThat(file.exists()).isFalse()
+    }
+
+    @Test fun sameBookAgain_keepsNoSecondCopy() = runBlocking<Unit> {
+        val chapters = EpubFixture.chapters("<p>Uno.</p>")
+        val id = (importer(FakeReaders()).import(epub(chapters), "x", null, "f") as EpubResult.Started).docId
+        finished(id)
+        val again = epub(chapters)
+        assertThat(importer(FakeReaders()).import(again, "x", null, "f")).isEqualTo(EpubResult.Started(id))
+        assertThat(again.exists()).isFalse()
     }
 
     @Test fun nothingReadable_isRefused() = runBlocking<Unit> {

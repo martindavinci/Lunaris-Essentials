@@ -9,7 +9,7 @@ import org.json.JSONObject
 internal object IngestAnswers {
     private val KINDS = mapOf(
         "heading" to BlockKind.HEADING, "para" to BlockKind.PARAGRAPH, "paragraph" to BlockKind.PARAGRAPH,
-        "item" to BlockKind.ITEM, "cell" to BlockKind.CELL,
+        "item" to BlockKind.ITEM, "cell" to BlockKind.CELL, "code" to BlockKind.CODE, "formula" to BlockKind.FORMULA,
     )
     private const val PASSWORD = "password"
     private const val WRONG_PASSWORD = "wrong-password"

@@ -57,6 +57,19 @@ class IngestPageTest {
         assertThat(outcome.text()).contains("Seconda parte")
     }
 
+    @Test fun codeAndFormulas_stayAsTheirOwnBlocks() {
+        val outcome = read(
+            """<p>Prima del codice.</p><pre>val x = 1
+val y = 2</pre><p>Poi la formula:</p><p><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi><mo>=</mo><mn>2</mn></math></p>
+<p>E infine il testo.</p>""",
+        )
+        assertThat(outcome.blocks.map { it.kind }).containsExactly(
+            BlockKind.PARAGRAPH, BlockKind.CODE, BlockKind.PARAGRAPH, BlockKind.FORMULA, BlockKind.PARAGRAPH,
+        ).inOrder()
+        assertThat(outcome.blocks[1].text).isEqualTo("val x = 1\nval y = 2")
+        assertThat(outcome.blocks[3].text).isEqualTo("a=2")
+    }
+
     @Test fun notes_areSkipped() {
         val outcome = read(
             """<p>Il faro era spento<a epub:type="noteref" href="#n1">1</a>.</p>

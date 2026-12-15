@@ -8,6 +8,7 @@ import io.github.martindavinci.lunaris.readaloud.store.SentenceStore
 import io.github.martindavinci.lunaris.readaloud.store.StoredBlock
 import io.github.martindavinci.lunaris.readaloud.text.SentenceSplitter
 import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,8 @@ sealed interface EpubResult {
 /**
  * EPUB books into the store, one chapter at a time in the background: [import] returns once the first
  * chapter is stored, so the reading can start, and [onText] says each time more text is there. An import
- * stopped halfway goes on from the last stored chapter ([resume]). The book's file stays until it is done.
+ * stopped halfway goes on from the last stored chapter ([resume]). The book's copy stays until the import ends,
+ * however it ends.
  */
 class EpubImporter(
     private val store: SentenceStore,
@@ -35,7 +37,10 @@ class EpubImporter(
     private val blocks = StoredBlocks(splitter)
 
     suspend fun import(file: File, title: String, uri: String?, fingerprint: String): EpubResult {
-        store.findByFingerprint(fingerprint)?.takeIf { it.status != ImportStatus.Importing }?.let { return EpubResult.Started(it.id) }
+        store.findByFingerprint(fingerprint)?.takeIf { it.status != ImportStatus.Importing }?.let { known ->
+            file.delete()
+            return EpubResult.Started(known.id)
+        }
         val opened = open(file) ?: return EpubResult.Refused(ArchiveRefused.DAMAGED)
         val (archive, pkg) = when (opened) {
             is Opened.Book -> opened.archive to opened.pkg
@@ -97,6 +102,7 @@ class EpubImporter(
             if (section > 0) first.complete(EpubResult.Started(id))
             var unread = 0
             var failure: String? = null
+            var removed = false
             for (item in pkg.spine.filter { it.linear && it.index > after }) {
                 when (val outcome = reader.read(SectionRequest(item.index, item.path, item.mediaType, pkg.lang))) {
                     is SectionOutcome.Failed -> failure = outcome.reason
@@ -104,23 +110,28 @@ class EpubImporter(
                         val stored = withContext(Dispatchers.Default) { stored(outcome, item, pkg.lang) }
                         if (stored.isEmpty()) {
                             if (outcome.hasLetters) unread++
-                        } else {
-                            store.writeSection(id, section++, title(pkg, item, stored), stored)
+                        } else if (store.writeSection(id, section++, title(pkg, item, stored), stored)) {
                             first.complete(EpubResult.Started(id))
                             onText(id)
+                        } else {
+                            removed = true
                         }
                     }
                 }
-                if (failure != null) break
+                if (failure != null || removed) break
             }
-            finish(id, section, failure, unread, first)
-            if (failure == null) file.delete()
+            if (removed) first.complete(EpubResult.Refused(REMOVED)) else finish(id, section, failure, unread, first)
         } catch (refused: ArchiveRefused) {
             finish(id, store.sections(id).size, refused.reason, 0, first)
+        } catch (crash: Exception) {
+            if (crash is CancellationException) throw crash
+            // A page or a file that broke in a way nobody foresaw: what was read stays, the book is not lost.
+            finish(id, store.sections(id).size, ArchiveRefused.DAMAGED, 0, first)
         } finally {
             reader.close()
             archive.close()
         }
+        file.delete()
     }
 
     private suspend fun finish(id: Long, sections: Int, failure: String?, unread: Int, first: CompletableDeferred<EpubResult>) {
@@ -156,6 +167,9 @@ class EpubImporter(
     companion object {
         const val UNREAD_SECTIONS = "unread_sections"
         const val SOURCE_GONE = "source_gone"
+
+        /** The person removed the book while it was still being read in. */
+        const val REMOVED = "removed"
         private const val MAX_TITLE = 80
     }
 }

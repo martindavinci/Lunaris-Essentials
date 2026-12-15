@@ -32,6 +32,14 @@ class SentenceStoreTest {
         assertThat(store.document(id)!!.status).isEqualTo(ImportStatus.Ready)
     }
 
+    @Test fun sectionOfARemovedDocument_isNotStored() = runBlocking<Unit> {
+        val id = store.begin(record())
+        store.remove(id)
+        assertThat(store.writeSection(id, 0, "Uno", listOf(block("Prima frase.")))).isFalse()
+        assertThat(store.sections(id)).isEmpty()
+        assertThat(store.blocks(id, 0)).isEmpty()
+    }
+
     @Test fun failedImport_keepsItsReason() = runBlocking<Unit> {
         val id = store.begin(record())
         store.finish(id, ImportStatus.Failed("scan"))

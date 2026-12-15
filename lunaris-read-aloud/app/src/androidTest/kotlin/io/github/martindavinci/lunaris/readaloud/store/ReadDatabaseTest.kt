@@ -31,6 +31,14 @@ class ReadDatabaseTest {
         assertThat(store.sections(id)).isEmpty()
     }
 
+    @Test fun sectionOfARemovedDocument_writesNothing() = runBlocking<Unit> {
+        val id = document()
+        store.remove(id)
+        val written = store.writeSection(id, 0, "Uno", listOf(StoredBlock(BlockKind.PARAGRAPH, 0, "Testo.", listOf(0..5), anchor = "0")))
+        assertThat(written).isFalse()
+        assertThat(store.sections(id)).isEmpty()
+    }
+
     @Test fun search_takesPercentLiterally() = runBlocking<Unit> {
         val id = document()
         store.writeSection(id, 0, null, listOf(

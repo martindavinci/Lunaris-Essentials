@@ -66,6 +66,37 @@ function send(id, answer) {
   parts.forEach((part, i) => LunarisIngest.part(id, i, parts.length, part));
 }
 
+const SET_ASIDE = 'pre, math';
+const MARK = /^\u27e6lunaris-(\d+)\u27e7$/;
+
+/**
+ * Code and formulas stay on screen, and the voice says a short word for them; the extractor would drop
+ * them. Each one in its own block is put aside before it runs and left as a paragraph holding a marker,
+ * which comes back as a code or formula block. A formula inside a sentence stays out, as before.
+ */
+function setAside(root, doc) {
+  const aside = [];
+  for (const el of [...root.querySelectorAll(SET_ASIDE)]) {
+    if (el.parentElement?.closest(SET_ASIDE)) continue;
+    const formula = el.localName === 'math';
+    const text = (formula ? el.getAttribute('alttext') || el.textContent : el.textContent).replace(/\s+$/, '');
+    const parent = el.parentElement;
+    const alone = parent && parent !== root && parent.textContent.trim() === el.textContent.trim();
+    if (formula && !alone && el.getAttribute('display') !== 'block') continue;
+    if (!text.trim()) continue;
+    const marker = doc.createElement('p');
+    marker.textContent = `\u27e6lunaris-${aside.length}\u27e7`;
+    (formula && alone ? parent : el).replaceWith(marker);
+    aside.push({ kind: formula ? 'formula' : 'code', text: formula ? text.replace(/\s+/g, '') : text });
+  }
+  return aside;
+}
+
+function putBack(block, aside) {
+  const index = block.text.match(MARK)?.[1];
+  return index === undefined ? block : { kind: aside[index].kind, level: 0, text: aside[index].text };
+}
+
 async function extract(id, url, type, lang) {
   try {
     const response = await fetch(url);
@@ -74,12 +105,16 @@ async function extract(id, url, type, lang) {
     disarm(doc);
     const root = doc.body ?? doc.documentElement;
     const docLang = langOf(doc, lang);
+    const letters = LETTER.test(root?.textContent ?? '');
+    const aside = root ? setAside(root, doc) : [];
     const blocks = root ? extractBlocks(root, { sourceMode: 'skip', lang: docLang }) : [];
     send(id, {
       lang: docLang,
-      letters: LETTER.test(root?.textContent ?? ''),
+      letters,
       fellBack,
-      blocks: blocks.map(({ kind, level, sentences }) => ({ kind, level: level ?? 0, text: sentences.map((s) => s.text).join(' ') })),
+      blocks: blocks
+        .map(({ kind, level, sentences }) => ({ kind, level: level ?? 0, text: sentences.map((s) => s.text).join(' ') }))
+        .map((block) => putBack(block, aside)),
     });
   } catch (error) {
     LunarisIngest.failed(id, String(error));

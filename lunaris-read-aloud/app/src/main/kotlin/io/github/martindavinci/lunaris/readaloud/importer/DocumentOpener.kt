@@ -8,7 +8,6 @@ import io.github.martindavinci.lunaris.readaloud.store.Format
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Named
 import kotlinx.coroutines.Dispatchers
@@ -81,14 +80,12 @@ class DocumentOpener @Inject constructor(
 
     /** The book is copied, named by its hash, and imported from the copy: the original may go away meanwhile. */
     private suspend fun book(uri: Uri, name: String, format: Format): OpenOutcome {
-        booksDir.mkdirs()
-        val partial = File.createTempFile(PARTIAL_PREFIX, null, booksDir)
-        val digest = MessageDigest.getInstance(SHA_256)
-        val size = resolver.openInputStream(uri)?.use { input -> copy(input, partial, digest) } ?: return OpenOutcome.Unreadable.also { partial.delete() }
-        if (size > MAX_BOOK_BYTES) return OpenOutcome.TooBig.also { partial.delete() }
-        val fingerprint = digest.digest().joinToString("") { "%02x".format(it) }
-        val file = File(booksDir, "$fingerprint$BOOK_SUFFIX")
-        if (file.exists()) partial.delete() else partial.renameTo(file)
+        val copy = resolver.openInputStream(uri)?.use { input -> BookCopy.into(booksDir, input, MAX_BOOK_BYTES) }
+        val (file, fingerprint) = when (copy) {
+            null -> return OpenOutcome.Unreadable
+            BookCopy.Result.TooBig -> return OpenOutcome.TooBig
+            is BookCopy.Result.Copied -> copy
+        }
         keepAccess(uri)
         val title = name.substringBeforeLast('.').ifBlank { name }
         if (format == Format.PDF) return pdf(LockedPdf(file.path, title, uri.toString(), fingerprint), password = null)
@@ -99,22 +96,6 @@ class DocumentOpener @Inject constructor(
                 if (result.reason == EpubPackage.DRM) OpenOutcome.Protected else OpenOutcome.Damaged
             }
         }
-    }
-
-    /** Copies at most one byte past the limit, so a file too big is known without reading it all. */
-    private fun copy(input: InputStream, to: File, digest: MessageDigest): Long {
-        var total = 0L
-        to.outputStream().use { out ->
-            val buffer = ByteArray(BUFFER_SIZE)
-            while (total <= MAX_BOOK_BYTES) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                out.write(buffer, 0, read)
-                digest.update(buffer, 0, read)
-                total += read
-            }
-        }
-        return total
     }
 
     private fun displayName(uri: Uri): String? =
@@ -148,8 +129,5 @@ class DocumentOpener @Inject constructor(
         private const val MAX_TEXT_BYTES = 20 * 1024 * 1024
         private const val MAX_BOOK_BYTES = 200L * 1024 * 1024
         private const val BUFFER_SIZE = 64 * 1024
-        private const val PARTIAL_PREFIX = "partial-"
-        private const val BOOK_SUFFIX = ".book"
-        private const val SHA_256 = "SHA-256"
     }
 }

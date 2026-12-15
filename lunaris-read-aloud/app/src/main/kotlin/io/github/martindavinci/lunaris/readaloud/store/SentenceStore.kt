@@ -26,10 +26,12 @@ class SentenceStore internal constructor(private val dao: DocumentDao, private v
     suspend fun begin(doc: DocumentRecord): Long =
         dao.insertDocument(StoreCodec.entity(doc.copy(status = ImportStatus.Importing), clock()))
 
-    suspend fun writeSection(docId: Long, section: Int, title: String?, blocks: List<StoredBlock>) {
-        dao.insertSection(SectionEntity(docId, section, title))
-        dao.insertBlocks(blocks.mapIndexed { i, block -> StoreCodec.block(docId, section, i, block) })
-    }
+    /** False when the document was removed meanwhile: then nothing is written and the import stops. */
+    suspend fun writeSection(docId: Long, section: Int, title: String?, blocks: List<StoredBlock>): Boolean =
+        dao.insertSectionWithBlocks(
+            SectionEntity(docId, section, title),
+            blocks.mapIndexed { i, block -> StoreCodec.block(docId, section, i, block) },
+        )
 
     suspend fun finish(docId: Long, status: ImportStatus) {
         val (name, reason) = StoreCodec.statusName(status)

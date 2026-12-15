@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -41,6 +42,15 @@ interface DocumentDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBlocks(blocks: List<BlockEntity>)
+
+    /** A section with its blocks, all or nothing: false, and nothing written, when the document is gone. */
+    @Transaction
+    suspend fun insertSectionWithBlocks(section: SectionEntity, blocks: List<BlockEntity>): Boolean {
+        if (document(section.docId) == null) return false
+        insertSection(section)
+        insertBlocks(blocks)
+        return true
+    }
 
     @Query("SELECT * FROM sections WHERE docId = :docId ORDER BY idx")
     suspend fun sections(docId: Long): List<SectionEntity>
