@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title" translatable="false">Read Aloud</string>
+    <string name="library_empty">Open a PDF, an EPUB, a Markdown or a text file to hear it.</string>
+</resources>

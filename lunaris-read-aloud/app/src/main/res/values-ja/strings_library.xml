@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_empty">PDF、EPUB、Markdown、テキストファイルを開くと読み上げます。</string>
+</resources>

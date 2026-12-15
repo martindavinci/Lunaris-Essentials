@@ -1,0 +1,25 @@
+package io.github.martindavinci.lunaris.readaloud.ui.settings
+
+import com.google.common.truth.Truth.assertThat
+import java.io.File
+import org.junit.Test
+
+/** The licenses screen shows assets/licenses/NOTICES.txt: it must cover what the app bundles. */
+class NoticesTest {
+    private val notices = File("src/main/assets/licenses/NOTICES.txt").readText()
+
+    @Test fun startsWithTheAppLicense() {
+        assertThat(notices).startsWith("Lunaris Read Aloud is copyright 2026 Martin DaVinci")
+        assertThat(notices).contains("GNU General Public License, version 3 or later")
+    }
+
+    @Test fun namesTheDirectDependencies() {
+        listOf("Compose", "datastore", "Dagger and Hilt", "Kotlin standard library", "kotlinx.coroutines")
+            .forEach { assertThat(notices).contains(it) }
+    }
+
+    @Test fun includesTheApacheLicense() {
+        assertThat(notices).contains("Apache License\n                           Version 2.0")
+        assertThat(notices).contains("END OF TERMS AND CONDITIONS")
+    }
+}

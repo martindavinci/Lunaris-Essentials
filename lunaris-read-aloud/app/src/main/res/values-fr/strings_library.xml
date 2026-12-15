@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_empty">Ouvrez un PDF, un EPUB, un fichier Markdown ou texte pour l\'écouter.</string>
+</resources>

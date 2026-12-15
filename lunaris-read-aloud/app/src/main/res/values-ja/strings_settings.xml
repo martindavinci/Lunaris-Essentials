@@ -1,0 +1,15 @@
+<resources>
+    <string name="settings_title">設定</string>
+    <string name="settings_section_appearance">外観</string>
+    <string name="settings_section_about">このアプリについて</string>
+    <string name="settings_theme">テーマ</string>
+    <string name="settings_theme_system">システムのデフォルト</string>
+    <string name="settings_theme_light">ライト</string>
+    <string name="settings_theme_dark">ダーク</string>
+    <string name="settings_about_version">バージョン %1$s</string>
+    <string name="settings_about_author">開発: Martin DaVinci</string>
+    <string name="settings_about_tagline">毎日使う Android ユーティリティを、広告なしで。</string>
+    <string name="settings_about_permissions">システム権限は必要ありません。</string>
+    <string name="settings_source">ソースコード</string>
+    <string name="settings_no_browser">この端末にはリンクを開けるブラウザがありません</string>
+</resources>
