@@ -12,13 +12,18 @@ import org.junit.rules.TemporaryFolder
 class PreparedSourceTest {
     @get:Rule val folder = TemporaryFolder()
 
+    /** [later]: adds wait for [runLater], as on the device where they are posted to the player's thread. */
     private class FakeClips : ClipPlayer {
         val clips = mutableListOf<Pair<Clip, Float>>()
         var clears = 0
+        var later = false
+        private val pending = mutableListOf<() -> Unit>()
         override var listener: ClipListener? = null
-        override fun add(clip: Clip, speed: Float) {
-            clips += clip to speed
+        override fun add(clip: Clip, speed: Float, wanted: () -> Boolean) {
+            val add = { if (wanted()) clips += clip to speed }
+            if (later) pending += add else add()
         }
+        fun runLater() = pending.toList().also { pending.clear() }.forEach { it() }
         override fun clear() {
             clears++
         }
@@ -60,7 +65,7 @@ class PreparedSourceTest {
         clips.listener!!.started("1:0:0:0")
         clips.listener!!.ended("1:0:0:0")
         assertThat(source.events.take(2).toList())
-            .containsExactly(ReadingEvent.EngineStarted("1:0:0:0"), ReadingEvent.EngineDone("1:0:0:0")).inOrder()
+            .containsExactly(ReadingEvent.EngineStarted("1:0:0:0", playMs = 1000), ReadingEvent.EngineDone("1:0:0:0")).inOrder()
     }
 
     @Test fun fileFinishedAfterFlush_isNotPlayed() = runBlocking<Unit> {
@@ -80,5 +85,33 @@ class PreparedSourceTest {
         source.enqueue("1:0:0:0", "Ciao.", 1f)
         engine.init()
         assertThat(source.events.take(1).toList()).containsExactly(ReadingEvent.EngineError("1:0:0:0"))
+    }
+
+    @Test fun startedClip_saysHowLongItPlays() = runBlocking<Unit> {
+        engine.dataBytes = FakeEngine.SAMPLE_RATE * 2 * 3 / 2 // 1.5 s at the engine's rate
+        source.open(VoiceChoice(null, "it"), 1f)
+        source.enqueue("1:0:0:0", "Ciao.", 3f) // engine at 2x, player at 1.5x
+        clips.listener!!.started("1:0:0:0")
+        assertThat(source.events.take(1).toList()).containsExactly(ReadingEvent.EngineStarted("1:0:0:0", playMs = 1000))
+    }
+
+    @Test fun fileReadyJustBeforeFlush_isNotPlayedAfterIt() = runBlocking<Unit> {
+        source.open(VoiceChoice(null, "it"), 1f)
+        clips.later = true
+        source.enqueue("1:0:0:0", "Ciao.", 1f)
+        source.flush()
+        clips.runLater()
+        assertThat(clips.clips).isEmpty()
+    }
+
+    @Test fun restartedEngine_keepsTheClipAlreadyPlaying() = runBlocking<Unit> {
+        source.open(VoiceChoice(null, "it"), 1f)
+        source.enqueue("1:0:0:0", "Ciao.", 1f)
+        engine.finish = false
+        source.enqueue("1:0:0:1", "Ancora.", 1f)
+        source.recreate()
+        clips.listener!!.ended("1:0:0:0")
+        assertThat(source.events.take(2).toList())
+            .containsExactly(ReadingEvent.EngineError("1:0:0:1"), ReadingEvent.EngineDone("1:0:0:0")).inOrder()
     }
 }

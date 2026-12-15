@@ -72,7 +72,7 @@ abstract class EngineSource(protected val port: TtsPort) : SpeechSource, TtsList
     }
 
     override fun useFallbackVoice(): VoiceInfo? {
-        val fallback = voice?.let(catalog::fallbackFor)
+        val fallback = voice?.let(catalog::fallbackFor) ?: return null
         voice = fallback
         applySettings()
         return fallback
@@ -113,10 +113,14 @@ abstract class EngineSource(protected val port: TtsPort) : SpeechSource, TtsList
 
     protected fun forgetOpen() = synchronized(open) { open.clear() }
 
+    /** The engine went away: every utterance it held is reported failed, so the machine makes it again. */
     private fun failOpen() {
-        val ids = synchronized(open) { open.toList().also { open.clear() } }
+        val ids = synchronized(open) { open.filter(::lostWithEngine).also { open.removeAll(it.toSet()) } }
         ids.forEach { send(ReadingEvent.EngineError(it)) }
     }
+
+    /** Whether [id] dies with the engine: yes, unless the source already holds its sound. */
+    protected open fun lostWithEngine(id: String): Boolean = true
 
     protected fun send(event: ReadingEvent) {
         channel.trySend(event)

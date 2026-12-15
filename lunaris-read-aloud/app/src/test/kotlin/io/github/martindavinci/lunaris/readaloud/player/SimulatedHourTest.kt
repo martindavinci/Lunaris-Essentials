@@ -33,6 +33,8 @@ class SimulatedHourTest {
                 assertWithMessage("silent Playing at $now after $event")
                     .that(outstanding.isNotEmpty() || state.deadline != null).isTrue()
             }
+            // The session answers every restart, as ReadingSession does once the new engine is up or gave up.
+            if (EngineCommand.RecreateEngine in commands) apply(ReadingEvent.EngineRestarted(random.nextInt(10) > 0))
         }
 
         apply(ReadingEvent.Play)

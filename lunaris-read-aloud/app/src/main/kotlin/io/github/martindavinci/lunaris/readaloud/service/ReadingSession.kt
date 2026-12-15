@@ -206,25 +206,29 @@ class ReadingSession(
         val (next, commands) = machine.reduce(current, event, clock())
         reading = next
         if (event is ReadingEvent.EngineDone && next !== current) voices.finished(current.rate)
-        for (command in commands) run(command)
+        val replies = commands.mapNotNull { run(it) }
         if (next.isActive) stopped = false
         if (next.isActive != wasActive) activeChanged(next.isActive)
         publish()
+        replies.forEach { dispatch(it) }
     }
 
-    private suspend fun run(command: EngineCommand) {
+    /** Runs [command]; the answer the machine is waiting for, if it waits for one, comes back to be dispatched. */
+    private suspend fun run(command: EngineCommand): ReadingEvent? {
         log.command(command)
         when (command) {
             is EngineCommand.Speak -> source?.enqueue(command.id, command.text, command.rate)
             EngineCommand.Flush -> source?.flush()
-            EngineCommand.RecreateEngine -> source?.recreate()
+            EngineCommand.RecreateEngine -> return ReadingEvent.EngineRestarted(source?.recreate() == true)
             EngineCommand.FallbackVoice -> {
-                voices.current = source?.useFallbackVoice()?.name
+                val fallback = source?.useFallbackVoice() ?: return ReadingEvent.NoOfflineVoice
+                voices.current = fallback.name
                 reading = reading?.copy(networkVoice = false)
             }
             EngineCommand.PlayAlarm -> if (alarmOn) hooks.alarm()
             is EngineCommand.SavePlace -> doc?.id?.let { id -> scope.launch { store.savePlace(id, command.place) } }
         }
+        return null
     }
 
     private fun activeChanged(active: Boolean) {

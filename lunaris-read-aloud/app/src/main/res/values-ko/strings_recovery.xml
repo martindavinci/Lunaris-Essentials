@@ -1,0 +1,4 @@
+<resources>
+    <string name="state_playing_offline_voice">오프라인 음성으로 읽는 중: 네트워크 없음</string>
+    <string name="state_failed_no_offline_voice">네트워크가 없고 이 언어의 오프라인 음성도 없습니다</string>
+</resources>

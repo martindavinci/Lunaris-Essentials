@@ -28,8 +28,10 @@ class ExoClipPlayer(context: Context) : ClipPlayer {
 
     override var listener: ClipListener? = null
 
-    override fun add(clip: Clip, speed: Float) {
+    override fun add(clip: Clip, speed: Float, wanted: () -> Boolean) {
         handler.post {
+            // A flush posted after this add was asked for has already run here: the clip is no longer wanted.
+            if (!wanted()) return@post
             player.addMediaItem(MediaItem.Builder().setUri(Uri.fromFile(clip.file)).setMediaId(clip.id).build())
             player.setPlaybackSpeed(speed)
             if (player.playbackState == Player.STATE_ENDED) player.seekTo(player.mediaItemCount - 1, 0)

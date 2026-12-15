@@ -1,0 +1,4 @@
+<resources>
+    <string name="state_playing_offline_voice">A ler com uma voz offline: sem rede</string>
+    <string name="state_failed_no_offline_voice">Sem rede e sem voz offline para este idioma</string>
+</resources>

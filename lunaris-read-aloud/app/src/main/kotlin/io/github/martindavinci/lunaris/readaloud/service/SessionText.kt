@@ -41,19 +41,20 @@ object SessionText {
         val place = state.place
         return SessionUi(
             docId = doc?.id, title = doc?.title.orEmpty(), chapter = sections.getOrNull(place.section)?.title,
-            status = state.status, stateTitle = title(state.status),
+            status = state.status, stateTitle = title(state.status, state.onFallbackVoice),
             detail = if (nav.isEmpty) "" else nav.text(nav.nearest(place)), action = action(state.status),
             progress = nav.progress(place), boostOn = state.boostOn, rate = state.rate, place = place,
             onFallbackVoice = state.onFallbackVoice, stopped = stopped, sections = sections.size,
         )
     }
 
+    /** [offlineVoice]: the network voice failed and an offline one reads instead, which the person is told. */
     @StringRes
-    fun title(status: Status): Int = when (status) {
+    fun title(status: Status, offlineVoice: Boolean = false): Int = when (status) {
         Status.Idle -> R.string.state_idle
         Status.WaitingForText -> R.string.state_waiting
         Status.Starting -> R.string.state_starting
-        Status.Playing -> R.string.state_playing
+        Status.Playing -> if (offlineVoice) R.string.state_playing_offline_voice else R.string.state_playing
         is Status.Recovering -> R.string.state_recovering
         Status.Finished -> R.string.state_finished
         is Status.Paused -> when (status.reason) {
@@ -68,6 +69,7 @@ object SessionText {
             FailReason.ENGINE_SILENT -> R.string.state_failed_engine
             FailReason.NO_TEXT -> R.string.state_failed_no_text
             FailReason.NO_VOICE -> R.string.state_failed_no_voice
+            FailReason.NO_OFFLINE_VOICE -> R.string.state_failed_no_offline_voice
         }
     }
 

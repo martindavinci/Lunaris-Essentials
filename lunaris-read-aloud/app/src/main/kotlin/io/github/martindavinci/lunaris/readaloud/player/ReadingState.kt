@@ -4,7 +4,7 @@ import io.github.martindavinci.lunaris.readaloud.store.Place
 
 enum class PauseReason { USER, CALL, OTHER_AUDIO, HEADPHONES, TIMER, CHAPTER_END }
 
-enum class FailReason { ENGINE_SILENT, NO_TEXT, NO_VOICE }
+enum class FailReason { ENGINE_SILENT, NO_TEXT, NO_VOICE, NO_OFFLINE_VOICE }
 
 /** One at a time, and always with a reason the screen and the notification can say. */
 sealed interface Status {
@@ -39,6 +39,8 @@ data class ReadingState(
     val onFallbackVoice: Boolean = false,
     val charsPerSecond: Float = ReadingMachine.SEED_CHARS_PER_SECOND,
     val startedAt: Long? = null,
+    /** A new engine was asked for and has not answered yet: no start deadline runs meanwhile. */
+    val restarting: Boolean = false,
 ) {
     val rate: Float get() = if (boostOn) boostRate else normalRate
 
@@ -55,10 +57,17 @@ sealed interface ReadingEvent {
     data class Skip(val step: Step, val forward: Boolean) : ReadingEvent
     data class SetRates(val normal: Float, val boost: Float) : ReadingEvent
     data object ToggleBoost : ReadingEvent
-    data class EngineStarted(val id: String) : ReadingEvent
+    /** [playMs]: how long the sentence will sound, when the source knows it (a prepared clip). */
+    data class EngineStarted(val id: String, val playMs: Long? = null) : ReadingEvent
     data class EngineDone(val id: String) : ReadingEvent
     data class EngineError(val id: String) : ReadingEvent
     data object NetworkVoiceFailed : ReadingEvent
+
+    /** The engine asked for by [EngineCommand.RecreateEngine] is running again, or ([ok] false) did not start. */
+    data class EngineRestarted(val ok: Boolean) : ReadingEvent
+
+    /** The network voice failed and the phone has no offline voice of the same language. */
+    data object NoOfflineVoice : ReadingEvent
     data object Tick : ReadingEvent
     data object SleepEnded : ReadingEvent
     data class TextArrived(val book: Book) : ReadingEvent

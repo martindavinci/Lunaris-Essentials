@@ -10,6 +10,19 @@ internal object MachineSteps {
     private const val SLOWEST = 5f
     private const val FASTEST = 40f
     private const val MILLIS = 1000f
+    private const val SLOW_WEIGHT = 3
+    private val SLOW_SCRIPTS = setOf(
+        Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA,
+        Character.UnicodeScript.HANGUL,
+    )
+
+    /**
+     * How long [text] sounds, counted in letters of alphabetic prose: a Chinese, Japanese or Korean character
+     * is a syllable or more, and a digit is a word once spoken, so each counts as [SLOW_WEIGHT].
+     */
+    fun spokenLength(text: String): Int = text.sumOf { c ->
+        if (c.isDigit() || Character.UnicodeScript.of(c.code) in SLOW_SCRIPTS) SLOW_WEIGHT else 1
+    }
 
     fun id(generation: Int, place: Place) =
         listOf(generation, place.section, place.block, place.sentence).joinToString(SEPARATOR.toString())

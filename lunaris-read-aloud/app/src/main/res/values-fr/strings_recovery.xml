@@ -1,0 +1,4 @@
+<resources>
+    <string name="state_playing_offline_voice">Lecture avec une voix hors ligne : pas de réseau</string>
+    <string name="state_failed_no_offline_voice">Pas de réseau, et aucune voix hors ligne pour cette langue</string>
+</resources>

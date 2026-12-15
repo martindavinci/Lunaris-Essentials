@@ -1,0 +1,4 @@
+<resources>
+    <string name="state_playing_offline_voice">Voorlezen met een offline stem: geen netwerk</string>
+    <string name="state_failed_no_offline_voice">Geen netwerk en geen offline stem voor deze taal</string>
+</resources>

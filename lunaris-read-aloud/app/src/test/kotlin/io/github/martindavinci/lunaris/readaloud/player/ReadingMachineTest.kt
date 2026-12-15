@@ -69,7 +69,9 @@ class ReadingMachineTest {
     @Test fun threeFailures_failWithPlaceKept_andAlarm() {
         send(ReadingEvent.Play)
         send(ReadingEvent.Tick, 10_000)
+        send(ReadingEvent.EngineRestarted(true), 10_500)
         send(ReadingEvent.Tick, 20_000)
+        send(ReadingEvent.EngineRestarted(true), 20_500)
         val commands = send(ReadingEvent.Tick, 30_000)
         assertThat(state.status).isEqualTo(Status.Failed(FailReason.ENGINE_SILENT))
         assertThat(commands).contains(EngineCommand.PlayAlarm)
@@ -99,6 +101,7 @@ class ReadingMachineTest {
         repeat(3) {
             send(ReadingEvent.EngineStarted(spoken(commands).first().id), now + 10)
             commands = send(ReadingEvent.Tick, now + 60_000)
+            send(ReadingEvent.EngineRestarted(true), now + 10)
         }
         assertThat(state.status).isEqualTo(Status.Failed(FailReason.ENGINE_SILENT))
     }

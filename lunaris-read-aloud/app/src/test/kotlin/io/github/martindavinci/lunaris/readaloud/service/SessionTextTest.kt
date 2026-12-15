@@ -11,11 +11,11 @@ import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Test
 
 class SessionTextTest {
-    private val english: Map<String, String> = run {
-        val xml = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/main/res/values/strings_reading.xml"))
+    private val english: Map<String, String> = listOf("strings_reading.xml", "strings_recovery.xml").flatMap { name ->
+        val xml = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/main/res/values/$name"))
         val nodes = xml.getElementsByTagName("string")
-        (0 until nodes.length).associate { nodes.item(it).attributes.getNamedItem("name").nodeValue to nodes.item(it).textContent }
-    }
+        (0 until nodes.length).map { nodes.item(it).attributes.getNamedItem("name").nodeValue to nodes.item(it).textContent }
+    }.toMap()
 
     private fun nameOf(id: Int) = R.string::class.java.fields.first { it.getInt(null) == id }.name
 
@@ -35,5 +35,10 @@ class SessionTextTest {
         assertThat(SessionText.action(Status.Paused(PauseReason.CALL))).isEqualTo(UiAction.RESUME)
         assertThat(SessionText.action(Status.Playing)).isEqualTo(UiAction.PAUSE)
         assertThat(SessionText.action(Status.Finished)).isEqualTo(UiAction.RESTART)
+    }
+
+    @Test fun offlineVoiceInUse_isSaid() {
+        val text = english[nameOf(SessionText.title(Status.Playing, offlineVoice = true))]
+        assertThat(text).contains("offline voice")
     }
 }

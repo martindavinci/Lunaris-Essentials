@@ -1,0 +1,4 @@
+<resources>
+    <string name="state_playing_offline_voice">In lettura con una voce offline: rete assente</string>
+    <string name="state_failed_no_offline_voice">Rete assente e nessuna voce offline per questa lingua</string>
+</resources>

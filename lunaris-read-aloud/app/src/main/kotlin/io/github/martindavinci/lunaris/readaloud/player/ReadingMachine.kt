@@ -28,15 +28,16 @@ class ReadingMachine(private val codeWord: String) {
             }
             is ReadingEvent.SetRates -> restartIfActive(state.copy(normalRate = event.normal, boostRate = event.boost), nav, now)
             ReadingEvent.ToggleBoost -> restartIfActive(state.copy(boostOn = !state.boostOn), nav, now)
-            ReadingEvent.NetworkVoiceFailed -> {
-                val switched = state.copy(onFallbackVoice = true, networkVoice = false)
-                if (!state.isActive) switched to emptyList()
-                else start(switched, nav, state.place, now).let { (s, c) -> s to listOf(EngineCommand.FallbackVoice) + c }
-            }
-            is ReadingEvent.EngineStarted -> ifCurrent(state, event.id) { place -> started(state, nav, place, now) }
+            ReadingEvent.NetworkVoiceFailed -> fallBack(state, nav, now)
+            ReadingEvent.NoOfflineVoice -> failed(state, FailReason.NO_OFFLINE_VOICE)
+            is ReadingEvent.EngineStarted -> ifCurrent(state, event.id) { place -> started(state, nav, place, event.playMs, now) }
             is ReadingEvent.EngineDone -> ifCurrent(state, event.id) { place -> done(state, nav, event.id, place, now) }
-            is ReadingEvent.EngineError -> ifCurrent(state, event.id) { fail(state, nav, now) }
+            is ReadingEvent.EngineError -> ifCurrent(state, event.id) {
+                if (state.status == Status.Playing && event.id != state.queue.firstOrNull()) remake(state, nav, event.id)
+                else fail(state, nav, now)
+            }
             ReadingEvent.Tick -> if (state.deadline != null && now > state.deadline) fail(state, nav, now) else state to emptyList()
+            is ReadingEvent.EngineRestarted -> restarted(state, nav, event.ok, now)
             is ReadingEvent.TextArrived -> arrived(state.copy(book = event.book), nav(event.book), now)
         }
     }
@@ -61,7 +62,7 @@ class ReadingMachine(private val codeWord: String) {
         val speaks = window(state, nav, place, generation)
         val next = state.copy(
             status = Status.Starting, place = place, generation = generation, queue = speaks.map { it.id },
-            deadline = now + startTimeout(state), startedAt = null,
+            deadline = startDeadline(state, now), startedAt = null,
         )
         return next to listOf<EngineCommand>(Flush) + speaks
     }
@@ -70,13 +71,13 @@ class ReadingMachine(private val codeWord: String) {
         status = status, generation = state.generation + 1, queue = emptyList(), deadline = null, startedAt = null,
     ) to listOf(Flush, SavePlace(state.place))
 
-    private fun started(state: ReadingState, nav: Navigator, place: Place, now: Long) = state.copy(
+    private fun started(state: ReadingState, nav: Navigator, place: Place, playMs: Long?, now: Long) = state.copy(
         status = Status.Playing, place = place, startedAt = now,
-        deadline = now + endTimeout(state, nav.text(place)),
+        deadline = now + endTimeout(state, nav.text(place), playMs),
     ) to listOf<EngineCommand>(SavePlace(place))
 
     private fun done(state: ReadingState, nav: Navigator, id: String, place: Place, now: Long): Pair<ReadingState, List<EngineCommand>> {
-        val measured = MachineSteps.measure(state, nav.text(place).length, now)
+        val measured = MachineSteps.measure(state, MachineSteps.spokenLength(nav.text(place)), now)
         val rest = state.queue.dropWhile { it != id }.drop(1)
         val next = nav.next(place, Step.SENTENCE)
         val after = measured.copy(failures = 0, queue = rest, startedAt = null)
@@ -86,24 +87,53 @@ class ReadingMachine(private val codeWord: String) {
             next == null -> after.copy(status = Status.WaitingForText, place = place, deadline = null) to emptyList()
             state.stopAtSectionEnd && nav.isLastOfSection(place) ->
                 stop(after.copy(place = next), Status.Paused(PauseReason.CHAPTER_END))
-            else -> MachineSteps.topUp(after.copy(place = next, deadline = now + startTimeout(state)), nav) { s, p, g ->
+            else -> MachineSteps.topUp(after.copy(place = next, deadline = startDeadline(state, now)), nav) { s, p, g ->
                 window(s, nav, p, g)
             }
         }
     }
 
+    /**
+     * The voice went quiet or failed: what was queued is thrown away, a new engine is asked for and the
+     * sentence starts again. A network voice is not restarted: the offline voice of its language takes over.
+     */
     private fun fail(state: ReadingState, nav: Navigator, now: Long): Pair<ReadingState, List<EngineCommand>> {
+        if (state.networkVoice) return fallBack(state, nav, now)
         val failures = state.failures + 1
-        if (failures >= MAX_ATTEMPTS) {
-            return state.copy(
-                status = Status.Failed(FailReason.ENGINE_SILENT), failures = failures, generation = state.generation + 1,
-                queue = emptyList(), deadline = null,
-            ) to listOf(Flush, EngineCommand.PlayAlarm, SavePlace(state.place))
-        }
+        if (failures >= MAX_ATTEMPTS) return failed(state.copy(failures = failures), FailReason.ENGINE_SILENT)
         val (restarted, commands) = start(state.copy(failures = failures), nav, state.place, now)
-        return restarted.copy(status = Status.Recovering(failures)) to
-            listOf<EngineCommand>(EngineCommand.RecreateEngine) + commands.filterNot { it == Flush }
+        return restarted.copy(status = Status.Recovering(failures), deadline = null, restarting = true) to
+            listOf(Flush, EngineCommand.RecreateEngine) + commands.filterNot { it == Flush }
     }
+
+    /** A sentence queued behind the one being heard was lost: a new engine makes it again, the heard one plays on. */
+    private fun remake(state: ReadingState, nav: Navigator, id: String): Pair<ReadingState, List<EngineCommand>> {
+        val failures = state.failures + 1
+        if (failures >= MAX_ATTEMPTS) return failed(state.copy(failures = failures), FailReason.ENGINE_SILENT)
+        val again = state.queue.dropWhile { it != id }.mapNotNull { queued ->
+            MachineSteps.parse(queued)?.let { (_, place) -> EngineCommand.Speak(queued, nav.text(place), state.rate) }
+        }
+        return state.copy(failures = failures, restarting = true) to listOf<EngineCommand>(EngineCommand.RecreateEngine) + again
+    }
+
+    private fun restarted(state: ReadingState, nav: Navigator, ok: Boolean, now: Long) = when {
+        !state.restarting -> state to emptyList()
+        !ok -> fail(state.copy(restarting = false), nav, now)
+        else -> state.copy(
+            restarting = false, deadline = state.deadline ?: (now + maxOf(startTimeout(state), RESTART_START_TIMEOUT_MS)),
+        ) to emptyList()
+    }
+
+    private fun fallBack(state: ReadingState, nav: Navigator, now: Long): Pair<ReadingState, List<EngineCommand>> {
+        val switched = state.copy(onFallbackVoice = true, networkVoice = false)
+        if (!state.isActive) return switched to emptyList()
+        return start(switched, nav, state.place, now).let { (s, c) -> s to listOf(EngineCommand.FallbackVoice) + c }
+    }
+
+    private fun failed(state: ReadingState, reason: FailReason) = state.copy(
+        status = Status.Failed(reason), generation = state.generation + 1, queue = emptyList(), deadline = null,
+        restarting = false,
+    ) to listOf(Flush, EngineCommand.PlayAlarm, SavePlace(state.place))
 
     private fun arrived(state: ReadingState, nav: Navigator, now: Long): Pair<ReadingState, List<EngineCommand>> {
         if (state.status != Status.WaitingForText) return state to emptyList()
@@ -131,9 +161,18 @@ class ReadingMachine(private val codeWord: String) {
 
     private fun startTimeout(state: ReadingState) = if (state.networkVoice) NETWORK_START_TIMEOUT_MS else START_TIMEOUT_MS
 
-    private fun endTimeout(state: ReadingState, text: String): Long {
-        val seconds = text.length / (state.charsPerSecond * state.rate)
-        return (seconds * END_SLACK * MILLIS).toLong() + END_GRACE_MS
+    /** None while a new engine is starting: [restarted] arms it once the engine answers. */
+    private fun startDeadline(state: ReadingState, now: Long) = if (state.restarting) null else now + startTimeout(state)
+
+    /**
+     * When a sentence that started must have ended: from the clip's own length when the source knows it,
+     * else from the speed the voice has shown. Each new try of the same sentence gets more time, so a guess
+     * that was too short cannot fail a healthy voice three times.
+     */
+    private fun endTimeout(state: ReadingState, text: String, playMs: Long?): Long {
+        val expected = playMs?.toFloat()
+            ?: (MachineSteps.spokenLength(text) / (state.charsPerSecond * state.rate) * MILLIS)
+        return (expected * END_SLACK * (state.failures + 1)).toLong() + END_GRACE_MS
     }
 
     companion object {
@@ -141,6 +180,9 @@ class ReadingMachine(private val codeWord: String) {
         const val MAX_ATTEMPTS = 3
         const val START_TIMEOUT_MS = 3_000L
         const val NETWORK_START_TIMEOUT_MS = 8_000L
+
+        /** The first sentence after a restart: the engine's process may have to load its voice again. */
+        const val RESTART_START_TIMEOUT_MS = 8_000L
         const val END_GRACE_MS = 3_000L
         const val END_SLACK = 1.5f
         const val SEED_CHARS_PER_SECOND = 15f

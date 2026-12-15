@@ -1,0 +1,4 @@
+<resources>
+    <string name="state_playing_offline_voice">正在使用离线语音朗读：无网络</string>
+    <string name="state_failed_no_offline_voice">无网络，且此语言没有离线语音</string>
+</resources>

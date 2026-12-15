@@ -6,7 +6,8 @@ import java.nio.ByteOrder
 
 /**
  * A speech engine that misbehaves on request: [initResult] null never initialises, [finish] false keeps
- * every utterance open (a lost callback), [failNetwork] fails network voices, [refuse] rejects requests.
+ * every utterance open (a lost callback), [failNetwork] fails network voices, [refuse] rejects requests,
+ * [mute] takes requests and never answers them.
  */
 class FakeEngine(private val installed: List<VoiceInfo>) : TtsPort {
     data class Request(val id: String, val text: String, val voice: String?, val rate: Float, val file: File? = null)
@@ -15,6 +16,7 @@ class FakeEngine(private val installed: List<VoiceInfo>) : TtsPort {
     var finish = true
     var failNetwork = false
     var refuse = false
+    var mute = false
     var dataBytes = SAMPLE_RATE * 2 // one second of 16-bit mono
     var appliedVoice: String? = null
     var appliedRate = 1f
@@ -48,6 +50,7 @@ class FakeEngine(private val installed: List<VoiceInfo>) : TtsPort {
     override fun speak(text: String, id: String) {
         val request = Request(id, text, appliedVoice, appliedRate)
         requests += request
+        if (mute) return
         queue.addLast(request)
         while (sounding == null && queue.isNotEmpty()) {
             val next = queue.removeFirst()

@@ -1,0 +1,4 @@
+<resources>
+    <string name="state_playing_offline_voice">オフラインの音声で読み上げ中：ネットワークなし</string>
+    <string name="state_failed_no_offline_voice">ネットワークがなく、この言語のオフライン音声もありません</string>
+</resources>
