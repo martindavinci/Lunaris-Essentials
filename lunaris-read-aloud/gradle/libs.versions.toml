@@ -1,4 +1,5 @@
 [versions]
+room = "2.8.5"
 androidxTestExt = "1.2.1"
 androidxTestRunner = "1.6.1"
 icu4j = "77.1"
@@ -21,6 +22,9 @@ junit = "4.13.2"
 truth = "1.4.4"
 
 [libraries]
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExt" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
 icu4j = { group = "com.ibm.icu", name = "icu4j", version.ref = "icu4j" }
