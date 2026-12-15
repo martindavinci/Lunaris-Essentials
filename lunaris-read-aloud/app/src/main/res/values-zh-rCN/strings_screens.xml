@@ -1,0 +1,29 @@
+<resources>
+    <string name="voice_title">语音</string>
+    <string name="voice_intro">标有“使用网络”的语音会把文本发送到引擎的在线服务；没有网络时，应用会自动切换到手机上的语音。点按扬声器，可按当前速度试听语音。</string>
+    <string name="voice_document_language">%1$s · 文档语言</string>
+    <string name="voice_missing">手机上没有%1$s语音。可以在 Android 的文字转语音设置中添加。</string>
+    <string name="voice_android_settings">Android 文字转语音设置</string>
+    <string name="voice_name">语音 %1$d（%2$s）</string>
+    <string name="voice_uses_internet">使用网络</string>
+    <string name="voice_reaches">最高 %1$s</string>
+    <string name="voice_sample">试听</string>
+    <string name="contents_title">目录和书签</string>
+    <string name="contents_removed">书签已删除</string>
+    <string name="undo">撤消</string>
+    <string name="contents_section">第 %1$d 部分</string>
+    <string name="contents_bookmarks">书签</string>
+    <string name="contents_hint">长按书签可将其删除。可以撤消。</string>
+    <string name="contents_mark">为当前句子添加书签</string>
+    <string name="search_title">搜索</string>
+    <string name="search_hint">在文本中搜索</string>
+    <string name="search_rule">点按结果：如果正在朗读，会跳到那里；暂停时，下次播放将从那里开始。</string>
+    <string name="reader_search">搜索</string>
+    <string name="reader_contents">目录</string>
+    <plurals name="search_results">
+        <item quantity="other">%1$d 个结果</item>
+    </plurals>
+    <plurals name="search_chapters">
+        <item quantity="other">（%1$d 章）</item>
+    </plurals>
+</resources>

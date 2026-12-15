@@ -24,6 +24,8 @@ class SettingsStore @Inject constructor(private val dataStore: DataStore<Prefere
             alarmOnFailure = prefs[ALARM] ?: defaults.alarmOnFailure,
             stopAtChapterEnd = prefs[CHAPTER_END] ?: defaults.stopAtChapterEnd,
             textScale = prefs[TEXT_SCALE] ?: defaults.textScale,
+            voices = PairList.read(prefs[VOICES]),
+            voiceMax = PairList.read(prefs[VOICE_MAX]).mapNotNull { (k, v) -> v.toFloatOrNull()?.let { k to it } }.toMap(),
         )
     }
 
@@ -43,6 +45,17 @@ class SettingsStore @Inject constructor(private val dataStore: DataStore<Prefere
 
     suspend fun setTextScale(scale: Float) = dataStore.editIfPossible { it[TEXT_SCALE] = scale }
 
+    /** One voice per language: choosing another for the same language replaces it. */
+    suspend fun setVoice(lang: String, voice: String) = dataStore.editIfPossible {
+        it[VOICES] = PairList.write(PairList.read(it[VOICES]) + (lang to voice))
+    }
+
+    /** Remembers [rate] for [voice] if it is faster than any it read at before. */
+    suspend fun raiseVoiceMax(voice: String, rate: Float) = dataStore.editIfPossible { prefs ->
+        val known = PairList.read(prefs[VOICE_MAX])
+        if ((known[voice]?.toFloatOrNull() ?: 0f) < rate) prefs[VOICE_MAX] = PairList.write(known + (voice to rate.toString()))
+    }
+
     private companion object {
         val THEME = stringPreferencesKey("theme")
         val NORMAL_RATE = floatPreferencesKey("normal_rate")
@@ -52,6 +65,8 @@ class SettingsStore @Inject constructor(private val dataStore: DataStore<Prefere
         val ALARM = booleanPreferencesKey("alarm_on_failure")
         val CHAPTER_END = booleanPreferencesKey("stop_at_chapter_end")
         val TEXT_SCALE = floatPreferencesKey("text_scale")
+        val VOICES = stringPreferencesKey("voices")
+        val VOICE_MAX = stringPreferencesKey("voice_max")
 
         fun clampRate(rate: Float) = rate.coerceIn(AppSettings.MIN_RATE, AppSettings.MAX_RATE)
     }

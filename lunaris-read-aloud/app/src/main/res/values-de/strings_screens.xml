@@ -1,0 +1,31 @@
+<resources>
+    <string name="voice_title">Stimme</string>
+    <string name="voice_intro">Stimmen mit „nutzt Internet“ senden den Text an den Online-Dienst der Sprachausgabe; ohne Netz wechselt die App von selbst zu einer Stimme auf dem Telefon. Tippe auf den Lautsprecher, um eine Stimme in der aktuellen Geschwindigkeit zu hören.</string>
+    <string name="voice_document_language">%1$s · Sprache des Dokuments</string>
+    <string name="voice_missing">Keine Stimme für %1$s auf dem Telefon. Du kannst eine in den Android-Einstellungen für Sprachausgabe hinzufügen.</string>
+    <string name="voice_android_settings">Android-Einstellungen für Sprachausgabe</string>
+    <string name="voice_name">Stimme %1$d (%2$s)</string>
+    <string name="voice_uses_internet">nutzt Internet</string>
+    <string name="voice_reaches">schafft %1$s</string>
+    <string name="voice_sample">Hörprobe</string>
+    <string name="contents_title">Inhalt und Lesezeichen</string>
+    <string name="contents_removed">Lesezeichen entfernt</string>
+    <string name="undo">Rückgängig</string>
+    <string name="contents_section">Teil %1$d</string>
+    <string name="contents_bookmarks">Lesezeichen</string>
+    <string name="contents_hint">Halte ein Lesezeichen gedrückt, um es zu entfernen. Du kannst es rückgängig machen.</string>
+    <string name="contents_mark">Diesen Satz markieren</string>
+    <string name="search_title">Suche</string>
+    <string name="search_hint">Im Text suchen</string>
+    <string name="search_rule">Tippe auf ein Ergebnis: Liest die Stimme gerade, springt sie dorthin; in der Pause geht es beim nächsten Abspielen dort weiter.</string>
+    <string name="reader_search">Suchen</string>
+    <string name="reader_contents">Inhalt</string>
+    <plurals name="search_results">
+        <item quantity="one">%1$d Ergebnis</item>
+        <item quantity="other">%1$d Ergebnisse</item>
+    </plurals>
+    <plurals name="search_chapters">
+        <item quantity="one">in %1$d Kapitel</item>
+        <item quantity="other">in %1$d Kapiteln</item>
+    </plurals>
+</resources>

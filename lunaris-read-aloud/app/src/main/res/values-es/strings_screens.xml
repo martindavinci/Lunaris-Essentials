@@ -1,0 +1,33 @@
+<resources>
+    <string name="voice_title">Voz</string>
+    <string name="voice_intro">Las voces marcadas «usa internet» envían el texto al servicio en línea del motor; sin red, la app cambia sola a una voz del teléfono. Toca el altavoz para oír una voz a la velocidad actual.</string>
+    <string name="voice_document_language">%1$s · idioma del documento</string>
+    <string name="voice_missing">No hay ninguna voz para %1$s en el teléfono. Se añade desde los ajustes de síntesis de voz de Android.</string>
+    <string name="voice_android_settings">Ajustes de síntesis de voz de Android</string>
+    <string name="voice_name">Voz %1$d (%2$s)</string>
+    <string name="voice_uses_internet">usa internet</string>
+    <string name="voice_reaches">llega a %1$s</string>
+    <string name="voice_sample">Escuchar una muestra</string>
+    <string name="contents_title">Índice y marcadores</string>
+    <string name="contents_removed">Marcador quitado</string>
+    <string name="undo">Deshacer</string>
+    <string name="contents_section">Parte %1$d</string>
+    <string name="contents_bookmarks">Marcadores</string>
+    <string name="contents_hint">Mantén pulsado un marcador para quitarlo. Se puede deshacer.</string>
+    <string name="contents_mark">Marcar la frase actual</string>
+    <string name="search_title">Búsqueda</string>
+    <string name="search_hint">Buscar en el texto</string>
+    <string name="search_rule">Toca un resultado: si la voz está leyendo, salta allí; en pausa, sigue desde allí al volver a reproducir.</string>
+    <string name="reader_search">Buscar</string>
+    <string name="reader_contents">Índice</string>
+    <plurals name="search_results">
+        <item quantity="one">%1$d resultado</item>
+        <item quantity="many">%1$d resultados</item>
+        <item quantity="other">%1$d resultados</item>
+    </plurals>
+    <plurals name="search_chapters">
+        <item quantity="one">en %1$d capítulo</item>
+        <item quantity="many">en %1$d capítulos</item>
+        <item quantity="other">en %1$d capítulos</item>
+    </plurals>
+</resources>

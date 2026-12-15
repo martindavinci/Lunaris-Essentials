@@ -1,0 +1,33 @@
+<resources>
+    <string name="voice_title">Voce</string>
+    <string name="voice_intro">Le voci segnate «usa internet» mandano il testo al servizio online del motore; senza rete l\'app passa da sola a una voce del telefono. Tocca l\'altoparlante per sentire una voce alla velocità in uso.</string>
+    <string name="voice_document_language">%1$s · lingua del documento</string>
+    <string name="voice_missing">Nessuna voce per %1$s sul telefono. Si aggiunge dalle impostazioni di sintesi vocale di Android.</string>
+    <string name="voice_android_settings">Impostazioni di sintesi vocale di Android</string>
+    <string name="voice_name">Voce %1$d (%2$s)</string>
+    <string name="voice_uses_internet">usa internet</string>
+    <string name="voice_reaches">arriva a %1$s</string>
+    <string name="voice_sample">Ascolta una prova</string>
+    <string name="contents_title">Indice e segnalibri</string>
+    <string name="contents_removed">Segnalibro tolto</string>
+    <string name="undo">Annulla</string>
+    <string name="contents_section">Parte %1$d</string>
+    <string name="contents_bookmarks">Segnalibri</string>
+    <string name="contents_hint">Tieni premuto un segnalibro per toglierlo. Si può annullare.</string>
+    <string name="contents_mark">Segna la frase in lettura</string>
+    <string name="search_title">Ricerca</string>
+    <string name="search_hint">Cerca nel testo</string>
+    <string name="search_rule">Tocca un risultato: se stai ascoltando la voce salta lì, se sei in pausa riparte da lì al prossimo play.</string>
+    <string name="reader_search">Cerca</string>
+    <string name="reader_contents">Indice</string>
+    <plurals name="search_results">
+        <item quantity="one">%1$d risultato</item>
+        <item quantity="many">%1$d risultati</item>
+        <item quantity="other">%1$d risultati</item>
+    </plurals>
+    <plurals name="search_chapters">
+        <item quantity="one">in %1$d capitolo</item>
+        <item quantity="many">in %1$d capitoli</item>
+        <item quantity="other">in %1$d capitoli</item>
+    </plurals>
+</resources>

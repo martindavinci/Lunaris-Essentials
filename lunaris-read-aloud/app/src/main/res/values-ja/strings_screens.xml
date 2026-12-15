@@ -1,0 +1,29 @@
+<resources>
+    <string name="voice_title">音声</string>
+    <string name="voice_intro">「ネット使用」と表示された音声は、テキストをエンジンのオンラインサービスに送ります。ネットがないときは端末内の音声に自動で切り替わります。スピーカーをタップすると、今の速度で試し聞きできます。</string>
+    <string name="voice_document_language">%1$s · 文書の言語</string>
+    <string name="voice_missing">%1$s の音声が端末にありません。Android の音声合成の設定から追加できます。</string>
+    <string name="voice_android_settings">Android の音声合成の設定</string>
+    <string name="voice_name">音声 %1$d（%2$s）</string>
+    <string name="voice_uses_internet">ネット使用</string>
+    <string name="voice_reaches">最大 %1$s</string>
+    <string name="voice_sample">試し聞き</string>
+    <string name="contents_title">目次としおり</string>
+    <string name="contents_removed">しおりを削除しました</string>
+    <string name="undo">元に戻す</string>
+    <string name="contents_section">パート %1$d</string>
+    <string name="contents_bookmarks">しおり</string>
+    <string name="contents_hint">しおりを長押しすると削除できます。元に戻せます。</string>
+    <string name="contents_mark">この文にしおりを付ける</string>
+    <string name="search_title">検索</string>
+    <string name="search_hint">本文を検索</string>
+    <string name="search_rule">結果をタップ：読み上げ中ならそこへ移動し、一時停止中なら次の再生がそこから始まります。</string>
+    <string name="reader_search">検索</string>
+    <string name="reader_contents">目次</string>
+    <plurals name="search_results">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
+    <plurals name="search_chapters">
+        <item quantity="other">（%1$d 章）</item>
+    </plurals>
+</resources>

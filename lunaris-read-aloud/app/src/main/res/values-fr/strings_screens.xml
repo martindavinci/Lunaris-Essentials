@@ -1,0 +1,33 @@
+<resources>
+    <string name="voice_title">Voix</string>
+    <string name="voice_intro">Les voix marquées « utilise internet » envoient le texte au service en ligne du moteur ; sans réseau, l\'appli passe d\'elle-même à une voix du téléphone. Touchez le haut-parleur pour écouter une voix à la vitesse en cours.</string>
+    <string name="voice_document_language">%1$s · langue du document</string>
+    <string name="voice_missing">Aucune voix sur le téléphone pour cette langue (%1$s). Vous pouvez en ajouter une dans les paramètres de synthèse vocale d\'Android.</string>
+    <string name="voice_android_settings">Paramètres de synthèse vocale d\'Android</string>
+    <string name="voice_name">Voix %1$d (%2$s)</string>
+    <string name="voice_uses_internet">utilise internet</string>
+    <string name="voice_reaches">atteint %1$s</string>
+    <string name="voice_sample">Écouter un extrait</string>
+    <string name="contents_title">Sommaire et signets</string>
+    <string name="contents_removed">Signet supprimé</string>
+    <string name="undo">Annuler</string>
+    <string name="contents_section">Partie %1$d</string>
+    <string name="contents_bookmarks">Signets</string>
+    <string name="contents_hint">Appuyez longuement sur un signet pour le supprimer. Vous pouvez annuler.</string>
+    <string name="contents_mark">Marquer la phrase en cours</string>
+    <string name="search_title">Recherche</string>
+    <string name="search_hint">Rechercher dans le texte</string>
+    <string name="search_rule">Touchez un résultat : si la voix lit, elle y saute ; en pause, la lecture reprendra de là.</string>
+    <string name="reader_search">Rechercher</string>
+    <string name="reader_contents">Sommaire</string>
+    <plurals name="search_results">
+        <item quantity="one">%1$d résultat</item>
+        <item quantity="many">%1$d résultats</item>
+        <item quantity="other">%1$d résultats</item>
+    </plurals>
+    <plurals name="search_chapters">
+        <item quantity="one">dans %1$d chapitre</item>
+        <item quantity="many">dans %1$d chapitres</item>
+        <item quantity="other">dans %1$d chapitres</item>
+    </plurals>
+</resources>

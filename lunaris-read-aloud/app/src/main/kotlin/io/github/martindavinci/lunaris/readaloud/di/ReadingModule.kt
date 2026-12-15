@@ -58,6 +58,7 @@ object ReadingModule {
         store = store,
         settings = settings.settings,
         saveBoost = settings::setBoostOn,
+        recordVoiceMax = settings::raiseVoiceMax,
         sourceFor = { mode -> source(context, mode) },
         hooks = hooks,
         marker = marker,

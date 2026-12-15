@@ -1,0 +1,31 @@
+<resources>
+    <string name="voice_title">Voice</string>
+    <string name="voice_intro">Voices marked “uses internet” send the text to the engine\'s online service; without a network the app switches to a voice on the phone by itself. Tap the speaker to hear a voice at the speed in use.</string>
+    <string name="voice_document_language">%1$s · document language</string>
+    <string name="voice_missing">No voice for %1$s on the phone. You can add one in Android\'s text-to-speech settings.</string>
+    <string name="voice_android_settings">Android text-to-speech settings</string>
+    <string name="voice_name">Voice %1$d (%2$s)</string>
+    <string name="voice_uses_internet">uses internet</string>
+    <string name="voice_reaches">reaches %1$s</string>
+    <string name="voice_sample">Hear a sample</string>
+    <string name="contents_title">Contents and bookmarks</string>
+    <string name="contents_removed">Bookmark removed</string>
+    <string name="undo">Undo</string>
+    <string name="contents_section">Part %1$d</string>
+    <string name="contents_bookmarks">Bookmarks</string>
+    <string name="contents_hint">Touch and hold a bookmark to remove it. You can undo.</string>
+    <string name="contents_mark">Mark this sentence</string>
+    <string name="search_title">Search</string>
+    <string name="search_hint">Search in the text</string>
+    <string name="search_rule">Tap a result: while the voice is reading it jumps there; when paused, the next play starts from there.</string>
+    <string name="reader_search">Search</string>
+    <string name="reader_contents">Contents</string>
+    <plurals name="search_results">
+        <item quantity="one">%1$d result</item>
+        <item quantity="other">%1$d results</item>
+    </plurals>
+    <plurals name="search_chapters">
+        <item quantity="one">in %1$d chapter</item>
+        <item quantity="other">in %1$d chapters</item>
+    </plurals>
+</resources>

@@ -1,0 +1,35 @@
+<resources>
+    <string name="voice_title">Głos</string>
+    <string name="voice_intro">Głosy oznaczone „używa internetu” wysyłają tekst do usługi online syntezatora; bez sieci aplikacja sama przełącza się na głos z telefonu. Dotknij głośnika, aby usłyszeć głos z bieżącą prędkością.</string>
+    <string name="voice_document_language">%1$s · język dokumentu</string>
+    <string name="voice_missing">Brak głosu w telefonie dla tego języka (%1$s). Możesz go dodać w ustawieniach syntezy mowy Androida.</string>
+    <string name="voice_android_settings">Ustawienia syntezy mowy Androida</string>
+    <string name="voice_name">Głos %1$d (%2$s)</string>
+    <string name="voice_uses_internet">używa internetu</string>
+    <string name="voice_reaches">osiąga %1$s</string>
+    <string name="voice_sample">Posłuchaj próbki</string>
+    <string name="contents_title">Spis treści i zakładki</string>
+    <string name="contents_removed">Zakładka usunięta</string>
+    <string name="undo">Cofnij</string>
+    <string name="contents_section">Część %1$d</string>
+    <string name="contents_bookmarks">Zakładki</string>
+    <string name="contents_hint">Przytrzymaj zakładkę, aby ją usunąć. Można to cofnąć.</string>
+    <string name="contents_mark">Oznacz bieżące zdanie</string>
+    <string name="search_title">Wyszukiwanie</string>
+    <string name="search_hint">Szukaj w tekście</string>
+    <string name="search_rule">Dotknij wyniku: jeśli głos czyta, przeskoczy tam; w pauzie odtwarzanie wznowi się od tego miejsca.</string>
+    <string name="reader_search">Szukaj</string>
+    <string name="reader_contents">Spis treści</string>
+    <plurals name="search_results">
+        <item quantity="one">%1$d wynik</item>
+        <item quantity="few">%1$d wyniki</item>
+        <item quantity="many">%1$d wyników</item>
+        <item quantity="other">%1$d wyniku</item>
+    </plurals>
+    <plurals name="search_chapters">
+        <item quantity="one">w %1$d rozdziale</item>
+        <item quantity="few">w %1$d rozdziałach</item>
+        <item quantity="many">w %1$d rozdziałach</item>
+        <item quantity="other">w %1$d rozdziału</item>
+    </plurals>
+</resources>

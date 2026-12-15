@@ -11,7 +11,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -53,14 +55,17 @@ private val BarSpace = 112.dp
 private val ChipLift = 96.dp
 
 @Composable
-fun ReaderRoute(onBack: () -> Unit, onOpenVoice: () -> Unit) {
+fun ReaderRoute(onBack: () -> Unit, onOpenVoice: () -> Unit, onOpenContents: () -> Unit, onOpenSearch: () -> Unit) {
     val viewModel: ReaderViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ReaderScreen(state, viewModel::onAction, onBack, onOpenVoice)
+    ReaderScreen(state, viewModel::onAction, ReaderLinks(onBack, onOpenVoice, onOpenContents, onOpenSearch))
 }
 
+/** Where the reading screen leads. */
+class ReaderLinks(val back: () -> Unit, val voice: () -> Unit, val contents: () -> Unit, val search: () -> Unit)
+
 @Composable
-internal fun ReaderScreen(state: ReaderUiState, onAction: (ReaderAction) -> Unit, onBack: () -> Unit, onOpenVoice: () -> Unit) {
+internal fun ReaderScreen(state: ReaderUiState, onAction: (ReaderAction) -> Unit, links: ReaderLinks) {
     val listState = rememberLazyListState()
     val follow = remember { FollowVoice() }
     var showBack by remember { mutableStateOf(false) }
@@ -82,7 +87,7 @@ internal fun ReaderScreen(state: ReaderUiState, onAction: (ReaderAction) -> Unit
 
     Box(Modifier.fillMaxSize().systemBarsPadding()) {
         Column(Modifier.fillMaxSize()) {
-            TopBar(state.session, onBack) { showTextSize = true }
+            TopBar(state.session, links) { showTextSize = true }
             BlockList(state, listState, BarSpace, { onAction(ReaderAction.Tap(it)) }, Modifier.weight(1f).nestedScroll(byHand))
         }
         if (showBack) {
@@ -100,7 +105,7 @@ internal fun ReaderScreen(state: ReaderUiState, onAction: (ReaderAction) -> Unit
             )
         }
         ReaderBar(state, onAction, onOpen = { showPlayer = true }, modifier = Modifier.align(Alignment.BottomCenter))
-        if (showPlayer) PlayerSheet(state, onAction, onOpenVoice) { showPlayer = false }
+        if (showPlayer) PlayerSheet(state, onAction, links.voice) { showPlayer = false }
     }
     if (showTextSize) TextSizeDialog(state.settings.textScale, { onAction(ReaderAction.TextScale(it)) }) { showTextSize = false }
 }
@@ -113,15 +118,17 @@ private suspend fun followVoice(state: ReaderUiState, listState: LazyListState, 
 }
 
 @Composable
-private fun TopBar(session: SessionUi, onBack: () -> Unit, onTextSize: () -> Unit) {
+private fun TopBar(session: SessionUi, links: ReaderLinks, onTextSize: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
+        IconButton(onClick = links.back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
         Column(Modifier.weight(1f)) {
             Text(session.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             session.chapter?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
+        IconButton(onClick = links.search) { Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.reader_search)) }
+        IconButton(onClick = links.contents) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = stringResource(R.string.reader_contents)) }
         IconButton(onClick = onTextSize) { Icon(Icons.Filled.TextFields, contentDescription = stringResource(R.string.reader_text_size)) }
     }
 }
@@ -138,5 +145,5 @@ private fun ReaderPreview() {
     val session = SessionUi(docId = 1, title = "La casa sul faro", chapter = "Capitolo 7", status = Status.Playing,
         stateTitle = SessionText.title(Status.Playing), action = SessionText.action(Status.Playing), rate = 3.4f, place = Place(0, 1, 1))
     val state = ReaderUiState(session, items, current = 1, sentence = 1, sentenceInChapter = 5, sentencesInChapter = 21)
-    LunarisReadAloudTheme { Surface { ReaderScreen(state, {}, {}, {}) } }
+    LunarisReadAloudTheme { Surface { ReaderScreen(state, {}, ReaderLinks({}, {}, {}, {})) } }
 }

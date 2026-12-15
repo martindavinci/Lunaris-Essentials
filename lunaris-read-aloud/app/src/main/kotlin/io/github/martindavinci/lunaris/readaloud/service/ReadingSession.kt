@@ -2,7 +2,6 @@ package io.github.martindavinci.lunaris.readaloud.service
 
 import io.github.martindavinci.lunaris.readaloud.engine.OpenResult
 import io.github.martindavinci.lunaris.readaloud.engine.SpeechSource
-import io.github.martindavinci.lunaris.readaloud.engine.VoiceChoice
 import io.github.martindavinci.lunaris.readaloud.player.Book
 import io.github.martindavinci.lunaris.readaloud.player.EngineCommand
 import io.github.martindavinci.lunaris.readaloud.player.FailReason
@@ -41,6 +40,7 @@ class ReadingSession(
     private val store: SentenceStore,
     private val settings: Flow<AppSettings>,
     private val saveBoost: suspend (Boolean) -> Unit,
+    recordVoiceMax: suspend (String, Float) -> Unit,
     private val sourceFor: (AudioMode) -> SpeechSource,
     private val hooks: SessionHooks,
     private val marker: DeathMarker,
@@ -54,6 +54,7 @@ class ReadingSession(
     private val lock = Mutex()
     private val focus = FocusPolicy()
     private val sleep = SleepTimer()
+    private val voices = SessionVoices(recordVoiceMax, scope)
     private val _state = MutableStateFlow(SessionUi())
     override val state: StateFlow<SessionUi> = _state.asStateFlow()
 
@@ -71,8 +72,10 @@ class ReadingSession(
             settings.collect { s ->
                 lock.withLock {
                     alarmOn = s.alarmOnFailure
+                    val voiceChanged = voices.update(s.voices)
                     val current = reading ?: return@withLock
-                    reading = current.copy(stopAtSectionEnd = s.stopAtChapterEnd)
+                    if (voiceChanged && source != null) reopen()
+                    reading = reading?.copy(stopAtSectionEnd = s.stopAtChapterEnd)
                     if (current.normalRate != s.normalRate || current.boostRate != s.boostRate) {
                         dispatch(ReadingEvent.SetRates(s.normalRate, s.boostRate))
                     }
@@ -157,7 +160,7 @@ class ReadingSession(
         val current = reading ?: return null
         if (source != null) return true
         val created = sourceFor(settings.first().audioMode)
-        val result = created.open(VoiceChoice(null, doc?.lang), current.rate)
+        val result = created.open(voices.choiceFor(doc), current.rate)
         if (result !is OpenResult.Ready) {
             created.close()
             val reason = if (result is OpenResult.NoVoice) FailReason.NO_VOICE else FailReason.ENGINE_SILENT
@@ -165,11 +168,20 @@ class ReadingSession(
             publish()
             return false
         }
+        voices.current = result.voice?.name
         log.note("Voice ${result.voice?.name ?: "default"}")
         source = created
         reading = current.copy(networkVoice = created.usesNetwork, onFallbackVoice = false)
         sourceJob = scope.launch { created.events.collect { event -> lock.withLock { dispatch(event) } } }
         return true
+    }
+
+    /** Another voice was chosen: the sentence being read starts again with it. */
+    private suspend fun reopen() {
+        val wasActive = reading?.isActive == true
+        if (wasActive) dispatch(ReadingEvent.Pause(PauseReason.USER))
+        closeSource()
+        if (wasActive && ensureSource() == true) dispatch(ReadingEvent.Play)
     }
 
     private fun closeSource() {
@@ -184,6 +196,7 @@ class ReadingSession(
         log.event(event)
         val (next, commands) = machine.reduce(current, event, clock())
         reading = next
+        if (event is ReadingEvent.EngineDone && next !== current) voices.finished(current.rate)
         for (command in commands) run(command)
         if (next.isActive) stopped = false
         if (next.isActive != wasActive) activeChanged(next.isActive)
@@ -197,7 +210,7 @@ class ReadingSession(
             EngineCommand.Flush -> source?.flush()
             EngineCommand.RecreateEngine -> source?.recreate()
             EngineCommand.FallbackVoice -> {
-                source?.useFallbackVoice()
+                voices.current = source?.useFallbackVoice()?.name
                 reading = reading?.copy(networkVoice = false)
             }
             EngineCommand.PlayAlarm -> if (alarmOn) hooks.alarm()

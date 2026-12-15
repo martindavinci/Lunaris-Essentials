@@ -1,0 +1,31 @@
+<resources>
+    <string name="voice_title">Stem</string>
+    <string name="voice_intro">Stemmen met ‘gebruikt internet’ sturen de tekst naar de onlinedienst van de spraakengine; zonder netwerk schakelt de app zelf over op een stem van de telefoon. Tik op de luidspreker om een stem op de huidige snelheid te horen.</string>
+    <string name="voice_document_language">%1$s · taal van het document</string>
+    <string name="voice_missing">Geen stem voor %1$s op de telefoon. Je kunt er een toevoegen in de Android-instellingen voor tekst-naar-spraak.</string>
+    <string name="voice_android_settings">Android-instellingen voor tekst-naar-spraak</string>
+    <string name="voice_name">Stem %1$d (%2$s)</string>
+    <string name="voice_uses_internet">gebruikt internet</string>
+    <string name="voice_reaches">haalt %1$s</string>
+    <string name="voice_sample">Voorbeeld beluisteren</string>
+    <string name="contents_title">Inhoud en bladwijzers</string>
+    <string name="contents_removed">Bladwijzer verwijderd</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="contents_section">Deel %1$d</string>
+    <string name="contents_bookmarks">Bladwijzers</string>
+    <string name="contents_hint">Houd een bladwijzer ingedrukt om hem te verwijderen. Je kunt dit ongedaan maken.</string>
+    <string name="contents_mark">Deze zin markeren</string>
+    <string name="search_title">Zoeken</string>
+    <string name="search_hint">Zoeken in de tekst</string>
+    <string name="search_rule">Tik op een resultaat: leest de stem voor, dan springt ze erheen; gepauzeerd gaat het daar verder bij de volgende keer afspelen.</string>
+    <string name="reader_search">Zoeken</string>
+    <string name="reader_contents">Inhoud</string>
+    <plurals name="search_results">
+        <item quantity="one">%1$d resultaat</item>
+        <item quantity="other">%1$d resultaten</item>
+    </plurals>
+    <plurals name="search_chapters">
+        <item quantity="one">in %1$d hoofdstuk</item>
+        <item quantity="other">in %1$d hoofdstukken</item>
+    </plurals>
+</resources>

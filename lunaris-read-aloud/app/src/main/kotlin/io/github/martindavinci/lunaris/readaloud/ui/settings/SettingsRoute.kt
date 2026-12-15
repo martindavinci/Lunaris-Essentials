@@ -33,7 +33,7 @@ import io.github.martindavinci.lunaris.readaloud.settings.ThemeMode
 private val ListBottomPadding = 24.dp
 
 @Composable
-fun SettingsRoute(onBack: () -> Unit) {
+fun SettingsRoute(onBack: () -> Unit, onOpenVoices: () -> Unit) {
     val viewModel: SettingsViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -54,7 +54,7 @@ fun SettingsRoute(onBack: () -> Unit) {
                 onSetLanguage = { tag -> (context as? Activity)?.let { AppLocales.set(it, tag) } },
                 onOpenLicenses = { showLicenses = true },
                 links = ReadingLinks(
-                    openVoices = { SystemPages.openVoices(context) },
+                    openVoices = onOpenVoices,
                     openBattery = { SystemPages.openBattery(context) },
                 ),
             )

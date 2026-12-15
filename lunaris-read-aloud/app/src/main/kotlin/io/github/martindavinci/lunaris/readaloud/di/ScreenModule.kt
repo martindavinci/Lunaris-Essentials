@@ -14,7 +14,11 @@ import io.github.martindavinci.lunaris.readaloud.importer.DocumentOpener
 import io.github.martindavinci.lunaris.readaloud.importer.OpenOutcome
 import io.github.martindavinci.lunaris.readaloud.ui.incoming.IncomingSources
 import io.github.martindavinci.lunaris.readaloud.ui.incoming.IncomingViewModel
+import io.github.martindavinci.lunaris.readaloud.engine.TtsHost
 import io.github.martindavinci.lunaris.readaloud.ui.library.FileCheck
+import io.github.martindavinci.lunaris.readaloud.ui.voice.VoiceSampler
+import io.github.martindavinci.lunaris.readaloud.ui.voice.VoiceSource
+import io.github.martindavinci.lunaris.readaloud.ui.voice.VoiceViewModel
 import java.io.FileNotFoundException
 import javax.inject.Named
 
@@ -38,6 +42,14 @@ object ScreenModule {
 
             override suspend fun open(uri: String, mime: String?): OpenOutcome = opener.open(uri.toUri(), mime)
         }
+
+    @Provides
+    @Named(VoiceViewModel.SAMPLE_TEXT)
+    fun provideSampleText(@ApplicationContext context: Context): String = context.getString(R.string.reader_text_sample)
+
+    /** Unscoped: each voice screen gets its own engine and shuts it down when it goes away. */
+    @Provides
+    fun provideVoiceSource(@ApplicationContext context: Context): VoiceSource = VoiceSampler(TtsHost(context))
 
     @Provides
     fun provideFileCheck(resolver: ContentResolver): FileCheck = FileCheck { uri ->

@@ -6,6 +6,8 @@ enum class AudioMode { DIRECT, PREPARED }
 /**
  * Two remembered speeds: [boostOn] switches from [normalRate] to [boostRate], from the player or the notification.
  * [alarmOnFailure]: a short tone when reading stops with the screen off. [textScale] multiplies the reading text.
+ * [voices]: the voice chosen for each language, by language code. [voiceMax]: the fastest speed each voice
+ * has really read at, by voice name.
  */
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
@@ -16,6 +18,8 @@ data class AppSettings(
     val alarmOnFailure: Boolean = true,
     val stopAtChapterEnd: Boolean = false,
     val textScale: Float = 1.0f,
+    val voices: Map<String, String> = emptyMap(),
+    val voiceMax: Map<String, Float> = emptyMap(),
 ) {
     val currentRate: Float get() = if (boostOn) boostRate else normalRate
 

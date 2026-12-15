@@ -50,11 +50,13 @@ class ReadingSessionTest {
     private val flag = Flag()
     private val settings = MutableStateFlow(AppSettings(normalRate = 1.2f, boostRate = 3f))
     private var savedBoost: Boolean? = null
+    private val voiceMax = mutableMapOf<String, Float>()
 
     private fun TestScope.session() = ReadingSession(
         store = store,
         settings = settings,
         saveBoost = { savedBoost = it },
+        recordVoiceMax = { voice, rate -> voiceMax[voice] = rate },
         sourceFor = { DirectSource(engine) },
         hooks = hooks,
         marker = DeathMarker(flag),
@@ -84,6 +86,28 @@ class ReadingSessionTest {
         assertThat(ui.status).isEqualTo(Status.Playing)
         assertThat(hooks.reading).isTrue()
         assertThat(flag.docId).isEqualTo(id)
+    }
+
+    @Test fun chosenVoice_readsTheLanguage() = runTest(UnconfinedTestDispatcher()) {
+        settings.value = settings.value.copy(voices = mapOf("it" to Voices.itLocal.name))
+        val session = session()
+        session.play(document(), null)
+        assertThat(engine.requests.first().voice).isEqualTo(Voices.itLocal.name)
+    }
+
+    @Test fun voiceChangedWhileReading_goesOnWithTheNewVoice() = runTest(UnconfinedTestDispatcher()) {
+        val session = session()
+        session.play(document(), null)
+        settings.value = settings.value.copy(voices = mapOf("it" to Voices.itLocal.name))
+        assertThat(engine.requests.last().voice).isEqualTo(Voices.itLocal.name)
+        assertThat(session.state.value.status).isEqualTo(Status.Playing)
+    }
+
+    @Test fun finishedSentence_recordsTheSpeedTheVoiceReached() = runTest(UnconfinedTestDispatcher()) {
+        engine.finish = true
+        settings.value = settings.value.copy(voices = mapOf("it" to Voices.itLocal.name))
+        session().play(document(), null)
+        assertThat(voiceMax).containsExactly(Voices.itLocal.name, 1.2f)
     }
 
     @Test fun boostChip_togglesRate() = runTest(UnconfinedTestDispatcher()) {
