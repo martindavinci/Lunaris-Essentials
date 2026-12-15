@@ -61,7 +61,7 @@
     <string name="settings_why">Perché si è fermata?</string>
     <string name="settings_why_summary">Ultimi 20 eventi, solo sul telefono</string>
     <string name="settings_why_empty">Non è ancora successo nulla</string>
-    <string name="settings_about_permissions">Nessun accesso a internet. Tiene sveglio il telefono solo mentre legge.</string>
+    <string name="settings_about_permissions">Serve solo il permesso di riproduzione in background.</string>
     <plurals name="incoming_minutes">
         <item quantity="one">circa %1$d min a %2$s</item>
         <item quantity="many">circa %1$d min a %2$s</item>

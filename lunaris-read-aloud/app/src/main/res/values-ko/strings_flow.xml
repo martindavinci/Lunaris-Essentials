@@ -61,7 +61,7 @@
     <string name="settings_why">왜 멈췄나요?</string>
     <string name="settings_why_summary">최근 이벤트 20개, 휴대전화에만 보관</string>
     <string name="settings_why_empty">아직 아무 일도 없습니다</string>
-    <string name="settings_about_permissions">인터넷에 접속하지 않습니다. 읽는 동안에만 휴대전화를 깨어 있게 합니다.</string>
+    <string name="settings_about_permissions">백그라운드 재생 권한만 필요합니다.</string>
     <plurals name="incoming_minutes">
         <item quantity="other">%2$s 속도로 약 %1$d분</item>
     </plurals>

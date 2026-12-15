@@ -29,6 +29,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests
         run: ./gradlew --no-daemon :app:testDebugUnitTest
+      - name: PDF layout tests
+        run: node --test 'tools/ingest-tests/*.test.js'
       # Signed with the debug key here: the release key is only handed to the release workflow.
       - name: Release build
         run: ./gradlew --no-daemon :app:assembleRelease

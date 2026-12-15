@@ -61,7 +61,7 @@
     <string name="settings_why">Waarom is het gestopt?</string>
     <string name="settings_why_summary">Laatste 20 gebeurtenissen, alleen op de telefoon</string>
     <string name="settings_why_empty">Er is nog niets gebeurd</string>
-    <string name="settings_about_permissions">Geen internettoegang. Houdt de telefoon alleen wakker tijdens het voorlezen.</string>
+    <string name="settings_about_permissions">Heeft alleen de toestemming voor afspelen op de achtergrond nodig.</string>
     <plurals name="incoming_minutes">
         <item quantity="one">ongeveer %1$d min op %2$s</item>
         <item quantity="other">ongeveer %1$d min op %2$s</item>

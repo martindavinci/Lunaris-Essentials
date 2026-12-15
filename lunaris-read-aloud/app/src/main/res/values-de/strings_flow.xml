@@ -61,7 +61,7 @@
     <string name="settings_why">Warum hat es aufgehört?</string>
     <string name="settings_why_summary">Letzte 20 Ereignisse, nur auf dem Telefon</string>
     <string name="settings_why_empty">Bisher ist nichts passiert</string>
-    <string name="settings_about_permissions">Kein Internetzugriff. Hält das Telefon nur beim Vorlesen wach.</string>
+    <string name="settings_about_permissions">Braucht nur die Berechtigung für die Wiedergabe im Hintergrund.</string>
     <plurals name="incoming_minutes">
         <item quantity="one">etwa %1$d Min. bei %2$s</item>
         <item quantity="other">etwa %1$d Min. bei %2$s</item>

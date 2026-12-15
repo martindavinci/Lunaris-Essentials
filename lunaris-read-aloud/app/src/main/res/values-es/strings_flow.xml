@@ -61,7 +61,7 @@
     <string name="settings_why">¿Por qué se ha detenido?</string>
     <string name="settings_why_summary">Últimos 20 eventos, solo en el teléfono</string>
     <string name="settings_why_empty">Todavía no ha pasado nada</string>
-    <string name="settings_about_permissions">Sin acceso a internet. Mantiene el teléfono activo solo mientras lee.</string>
+    <string name="settings_about_permissions">Solo necesita el permiso de reproducción en segundo plano.</string>
     <plurals name="incoming_minutes">
         <item quantity="one">unos %1$d min a %2$s</item>
         <item quantity="many">unos %1$d min a %2$s</item>

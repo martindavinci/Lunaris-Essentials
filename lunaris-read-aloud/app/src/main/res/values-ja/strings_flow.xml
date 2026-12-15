@@ -61,7 +61,7 @@
     <string name="settings_why">なぜ止まったのか</string>
     <string name="settings_why_summary">直近20件の記録、端末内のみ</string>
     <string name="settings_why_empty">まだ何も起きていません</string>
-    <string name="settings_about_permissions">インターネットにはアクセスしません。読み上げ中のみ端末をスリープさせません。</string>
+    <string name="settings_about_permissions">必要なのはバックグラウンド再生の権限だけです。</string>
     <plurals name="incoming_minutes">
         <item quantity="other">%2$s で約 %1$d 分</item>
     </plurals>

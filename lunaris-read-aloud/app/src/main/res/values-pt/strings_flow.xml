@@ -61,7 +61,7 @@
     <string name="settings_why">Porque parou?</string>
     <string name="settings_why_summary">Últimos 20 eventos, apenas no telemóvel</string>
     <string name="settings_why_empty">Ainda não aconteceu nada</string>
-    <string name="settings_about_permissions">Sem acesso à internet. Mantém o telemóvel acordado apenas enquanto lê.</string>
+    <string name="settings_about_permissions">Precisa só da permissão de reprodução em segundo plano.</string>
     <plurals name="incoming_minutes">
         <item quantity="one">cerca de %1$d min a %2$s</item>
         <item quantity="many">cerca de %1$d min a %2$s</item>

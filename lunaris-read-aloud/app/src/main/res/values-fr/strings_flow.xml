@@ -61,7 +61,7 @@
     <string name="settings_why">Pourquoi s\'est-elle arrêtée ?</string>
     <string name="settings_why_summary">20 derniers événements, seulement sur le téléphone</string>
     <string name="settings_why_empty">Rien ne s\'est encore passé</string>
-    <string name="settings_about_permissions">Aucun accès à internet. Garde le téléphone éveillé seulement pendant la lecture.</string>
+    <string name="settings_about_permissions">Demande seulement l\'autorisation de lecture en arrière-plan.</string>
     <plurals name="incoming_minutes">
         <item quantity="one">environ %1$d min à %2$s</item>
         <item quantity="many">environ %1$d min à %2$s</item>

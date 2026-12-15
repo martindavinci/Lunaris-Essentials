@@ -61,7 +61,7 @@
     <string name="settings_why">Why did it stop?</string>
     <string name="settings_why_summary">Last 20 events, kept only on the phone</string>
     <string name="settings_why_empty">Nothing has happened yet</string>
-    <string name="settings_about_permissions">No internet access. It keeps the phone awake only while it reads.</string>
+    <string name="settings_about_permissions">Needs only the background playback permission.</string>
     <plurals name="incoming_minutes">
         <item quantity="one">about %1$d min at %2$s</item>
         <item quantity="other">about %1$d min at %2$s</item>

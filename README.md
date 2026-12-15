@@ -64,6 +64,17 @@ been: they work offline, show nothing but your work, and stay out of your data.
 <a href="lunaris-archives/"><img src="lunaris-archives/docs/screenshots/create-formats.webp" width="104" alt="A new archive as TAR packed with xz"></a>
 </td>
 </tr>
+<tr>
+<td width="96" align="center"><a href="lunaris-read-aloud/"><img src="lunaris-read-aloud/app/src/main/ic_launcher-playstore.png" width="72" alt="Lunaris Read Aloud icon"></a></td>
+<td><b><a href="lunaris-read-aloud/">Lunaris Read Aloud</a></b><br>Listen to EPUB books, PDFs, Markdown, text files and pasted text with the phone's own voices: with the screen off, from 0.5x to 4x with a Boost speed a tap away, the sentence highlighted as it is read, contents, bookmarks, search and a sleep timer. When the voice stops, the app says why. No internet permission.<br><br>
+<a href="lunaris-read-aloud/"><img src="lunaris-read-aloud/docs/screenshots/reader.webp" width="104" alt="A chapter with the sentence being read highlighted"></a>
+<a href="lunaris-read-aloud/"><img src="lunaris-read-aloud/docs/screenshots/player.webp" width="104" alt="The player: speeds, Boost and the sleep timer"></a>
+<a href="lunaris-read-aloud/"><img src="lunaris-read-aloud/docs/screenshots/library.webp" width="104" alt="The recent documents and the book being read"></a>
+<a href="lunaris-read-aloud/"><img src="lunaris-read-aloud/docs/screenshots/notification.webp" width="104" alt="The media control in the notification shade"></a>
+<a href="lunaris-read-aloud/"><img src="lunaris-read-aloud/docs/screenshots/voice.webp" width="104" alt="The voices of the document's language"></a>
+<a href="lunaris-read-aloud/"><img src="lunaris-read-aloud/docs/screenshots/search.webp" width="104" alt="A search in the book"></a>
+</td>
+</tr>
 </table>
 
 More everyday tools will join, one at a time.

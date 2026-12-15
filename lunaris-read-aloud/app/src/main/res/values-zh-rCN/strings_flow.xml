@@ -61,7 +61,7 @@
     <string name="settings_why">为什么停止了？</string>
     <string name="settings_why_summary">最近 20 个事件，仅保存在手机上</string>
     <string name="settings_why_empty">还没有发生任何事</string>
-    <string name="settings_about_permissions">不访问互联网。仅在朗读时保持手机唤醒。</string>
+    <string name="settings_about_permissions">只需要后台播放权限。</string>
     <plurals name="incoming_minutes">
         <item quantity="other">以 %2$s 约 %1$d 分钟</item>
     </plurals>

@@ -61,7 +61,7 @@
     <string name="settings_why">Dlaczego się zatrzymało?</string>
     <string name="settings_why_summary">Ostatnie 20 zdarzeń, tylko w telefonie</string>
     <string name="settings_why_empty">Jeszcze nic się nie wydarzyło</string>
-    <string name="settings_about_permissions">Brak dostępu do internetu. Nie pozwala telefonowi zasnąć tylko podczas czytania.</string>
+    <string name="settings_about_permissions">Potrzebuje tylko uprawnienia do odtwarzania w tle.</string>
     <plurals name="incoming_minutes">
         <item quantity="one">około %1$d min przy %2$s</item>
         <item quantity="few">około %1$d min przy %2$s</item>
