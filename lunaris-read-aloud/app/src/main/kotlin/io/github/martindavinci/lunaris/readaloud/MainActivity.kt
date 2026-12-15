@@ -1,6 +1,7 @@
 package io.github.martindavinci.lunaris.readaloud
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,6 +15,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.martindavinci.lunaris.readaloud.settings.AppLocales
 import io.github.martindavinci.lunaris.readaloud.ui.AppNavHost
+import io.github.martindavinci.lunaris.readaloud.ui.incoming.IncomingRequests
+import io.github.martindavinci.lunaris.readaloud.ui.incoming.IncomingViewModel
 import io.github.martindavinci.lunaris.readaloud.ui.theme.LunarisReadAloudTheme
 import io.github.martindavinci.lunaris.readaloud.ui.theme.isDark
 
@@ -21,6 +24,7 @@ import io.github.martindavinci.lunaris.readaloud.ui.theme.isDark
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+    private val incoming: IncomingViewModel by viewModels()
 
     // Below Android 13 the in-app language is applied here; above, the system does it.
     override fun attachBaseContext(newBase: Context) {
@@ -30,6 +34,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Only a new launch carries a new share: a recreated activity would take it twice.
+        if (savedInstanceState == null) incoming.receive(IncomingRequests.of(intent))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val settings = state.settings ?: return@setContent
@@ -38,7 +44,12 @@ class MainActivity : ComponentActivity() {
                 val barStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
                 enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
             }
-            LunarisReadAloudTheme(themeMode = settings.theme) { AppNavHost() }
+            LunarisReadAloudTheme(themeMode = settings.theme) { AppNavHost(incoming) }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        incoming.receive(IncomingRequests.of(intent))
     }
 }

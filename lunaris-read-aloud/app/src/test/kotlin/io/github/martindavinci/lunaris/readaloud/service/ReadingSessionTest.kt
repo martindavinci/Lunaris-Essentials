@@ -75,7 +75,7 @@ class ReadingSessionTest {
     @Test fun play_speaksAndShowsTheSentence() = runTest(UnconfinedTestDispatcher()) {
         val session = session()
         val id = document()
-        session.play(id)
+        session.play(id, null)
         engine.requests.first().let { assertThat(it.text).isEqualTo("A1.") }
         val ui = session.state.value
         assertThat(ui.title).isEqualTo("Libro")
@@ -88,7 +88,7 @@ class ReadingSessionTest {
 
     @Test fun boostChip_togglesRate() = runTest(UnconfinedTestDispatcher()) {
         val session = session()
-        session.play(document())
+        session.play(document(), null)
         assertThat(session.state.value.rate).isEqualTo(1.2f)
         session.toggleBoost()
         assertThat(session.state.value.boostOn).isTrue()
@@ -100,7 +100,7 @@ class ReadingSessionTest {
 
     @Test fun noVoiceForLanguage_isFailedWithSettingsAction() = runTest(UnconfinedTestDispatcher()) {
         val session = session()
-        session.play(document(lang = "ja"))
+        session.play(document(lang = "ja"), null)
         assertThat(session.state.value.status).isEqualTo(Status.Failed(FailReason.NO_VOICE))
         assertThat(session.state.value.action).isEqualTo(UiAction.VOICE_SETTINGS)
         assertThat(engine.requests).isEmpty()
@@ -108,7 +108,7 @@ class ReadingSessionTest {
 
     @Test fun userPause_releasesFocusAndMarker() = runTest(UnconfinedTestDispatcher()) {
         val session = session()
-        session.play(document())
+        session.play(document(), null)
         session.pause()
         assertThat(session.state.value.status).isEqualTo(Status.Paused(PauseReason.USER))
         assertThat(hooks.reading).isFalse()
@@ -118,7 +118,7 @@ class ReadingSessionTest {
 
     @Test fun call_keepsFocusToResumeAfter() = runTest(UnconfinedTestDispatcher()) {
         val session = session()
-        session.play(document())
+        session.play(document(), null)
         session.focusChanged(FocusChange.CALL)
         assertThat(session.state.value.status).isEqualTo(Status.Paused(PauseReason.CALL))
         assertThat(hooks.focus).isTrue()
@@ -128,7 +128,7 @@ class ReadingSessionTest {
 
     @Test fun tapWhilePaused_movesTheResumePoint() = runTest(UnconfinedTestDispatcher()) {
         val session = session()
-        session.play(document())
+        session.play(document(), null)
         session.pause()
         val before = engine.requests.size
         session.tap(Place(1, 0, 0))
@@ -139,7 +139,7 @@ class ReadingSessionTest {
 
     @Test fun silentEngine_failsWithTheAlarm() = runTest(UnconfinedTestDispatcher()) {
         val session = session()
-        session.play(document())
+        session.play(document(), null)
         testScheduler.advanceTimeBy(120_000)
         assertThat(session.state.value.status).isEqualTo(Status.Failed(FailReason.ENGINE_SILENT))
         assertThat(hooks.alarms).isEqualTo(1)

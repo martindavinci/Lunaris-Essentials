@@ -24,6 +24,8 @@ class FakeDocumentDao : DocumentDao {
     override suspend fun updatePlace(id: Long, section: Int, block: Int, sentence: Int, openedMillis: Long) =
         update(id) { it.copy(section = section, block = block, sentence = sentence, openedMillis = openedMillis) }
 
+    override suspend fun updateLanguage(id: Long, lang: String) = update(id) { it.copy(lang = lang) }
+
     private fun update(id: Long, change: (DocumentEntity) -> DocumentEntity) {
         docs.value[id]?.let { docs.value = docs.value + (id to change(it)) }
     }

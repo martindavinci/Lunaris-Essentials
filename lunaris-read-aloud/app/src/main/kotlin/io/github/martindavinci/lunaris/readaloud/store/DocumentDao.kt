@@ -20,6 +20,9 @@ interface DocumentDao {
     )
     suspend fun updatePlace(id: Long, section: Int, block: Int, sentence: Int, openedMillis: Long)
 
+    @Query("UPDATE documents SET lang = :lang WHERE id = :id")
+    suspend fun updateLanguage(id: Long, lang: String)
+
     @Query("SELECT * FROM documents WHERE id = :id")
     suspend fun document(id: Long): DocumentEntity?
 

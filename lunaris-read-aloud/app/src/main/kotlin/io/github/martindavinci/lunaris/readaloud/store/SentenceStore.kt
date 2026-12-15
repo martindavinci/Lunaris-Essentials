@@ -45,6 +45,9 @@ class SentenceStore internal constructor(private val dao: DocumentDao, private v
         dao.updatePlace(docId, place.section, place.block, place.sentence, clock())
 
     /** Deletes the private copy of a pasted or shared text too: it never stays on the phone unseen. */
+    /** The language the person chose for a document that did not say its own. */
+    suspend fun setLanguage(docId: Long, lang: String) = dao.updateLanguage(docId, lang)
+
     suspend fun remove(docId: Long) {
         dao.document(docId)?.privateFile?.let { File(it).delete() }
         dao.deleteDocument(docId)

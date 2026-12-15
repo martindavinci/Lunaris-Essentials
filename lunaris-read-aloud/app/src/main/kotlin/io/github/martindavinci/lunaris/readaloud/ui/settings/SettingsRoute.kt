@@ -53,6 +53,10 @@ fun SettingsRoute(onBack: () -> Unit) {
                 onBack = onBack,
                 onSetLanguage = { tag -> (context as? Activity)?.let { AppLocales.set(it, tag) } },
                 onOpenLicenses = { showLicenses = true },
+                links = ReadingLinks(
+                    openVoices = { SystemPages.openVoices(context) },
+                    openBattery = { SystemPages.openBattery(context) },
+                ),
             )
         }
     }
@@ -67,6 +71,7 @@ internal fun SettingsContent(
     onBack: () -> Unit,
     onSetLanguage: (String) -> Unit,
     onOpenLicenses: () -> Unit,
+    links: ReadingLinks,
 ) {
     var showTheme by remember { mutableStateOf(false) }
     var showLanguage by remember { mutableStateOf(false) }
@@ -84,6 +89,7 @@ internal fun SettingsContent(
     Column(Modifier.fillMaxSize()) {
         SettingsTopBar(stringResource(R.string.settings_title), onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = ListBottomPadding)) {
+            ReadingSections(state, onAction, links)
             SettingsSection(stringResource(R.string.settings_section_appearance)) {
                 SettingsRow(
                     Icons.Filled.Palette,

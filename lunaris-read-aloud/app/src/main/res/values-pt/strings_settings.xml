@@ -9,7 +9,6 @@
     <string name="settings_about_version">Versão %1$s</string>
     <string name="settings_about_author">Por Martin DaVinci</string>
     <string name="settings_about_tagline">As utilidades Android de todos os dias, sem anúncios.</string>
-    <string name="settings_about_permissions">Não precisa de permissões do sistema.</string>
     <string name="settings_source">Código-fonte</string>
     <string name="settings_no_browser">Nenhum navegador neste telemóvel consegue abrir a ligação</string>
 </resources>

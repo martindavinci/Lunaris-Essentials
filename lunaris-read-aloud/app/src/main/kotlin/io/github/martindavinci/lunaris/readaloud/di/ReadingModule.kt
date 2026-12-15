@@ -17,6 +17,7 @@ import io.github.martindavinci.lunaris.readaloud.service.AndroidHooks
 import io.github.martindavinci.lunaris.readaloud.service.DeathMarker
 import io.github.martindavinci.lunaris.readaloud.service.EventLog
 import io.github.martindavinci.lunaris.readaloud.service.PreferenceMarker
+import io.github.martindavinci.lunaris.readaloud.service.ReadingControls
 import io.github.martindavinci.lunaris.readaloud.service.ReadingSession
 import io.github.martindavinci.lunaris.readaloud.settings.AudioMode
 import io.github.martindavinci.lunaris.readaloud.settings.SettingsStore
@@ -65,6 +66,9 @@ object ReadingModule {
         clock = android.os.SystemClock::elapsedRealtime,
         codeWord = context.getString(R.string.spoken_code),
     )
+
+    @Provides
+    fun provideControls(session: ReadingSession): ReadingControls = session
 
     private fun source(context: Context, mode: AudioMode): SpeechSource = when (mode) {
         AudioMode.DIRECT -> DirectSource(TtsHost(context))

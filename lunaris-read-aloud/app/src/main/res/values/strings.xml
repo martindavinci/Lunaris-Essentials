@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name" translatable="false">Lunaris Read Aloud</string>
+    <string name="format_markdown" translatable="false">MD</string>
+    <string name="format_epub" translatable="false">EPUB</string>
+    <string name="format_pdf" translatable="false">PDF</string>
+    <string name="rate_value" translatable="false">%1$.1fx</string>
 </resources>

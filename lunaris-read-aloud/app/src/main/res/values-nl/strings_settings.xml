@@ -9,7 +9,6 @@
     <string name="settings_about_version">Versie %1$s</string>
     <string name="settings_about_author">Door Martin DaVinci</string>
     <string name="settings_about_tagline">De alledaagse Android-hulpmiddelen, zonder advertenties.</string>
-    <string name="settings_about_permissions">Heeft geen systeemmachtigingen nodig.</string>
     <string name="settings_source">Broncode</string>
     <string name="settings_no_browser">Geen browser op deze telefoon kan de link openen</string>
 </resources>

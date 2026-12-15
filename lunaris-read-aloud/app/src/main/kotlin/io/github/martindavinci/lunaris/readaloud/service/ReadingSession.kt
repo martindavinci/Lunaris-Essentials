@@ -44,18 +44,18 @@ class ReadingSession(
     private val sourceFor: (AudioMode) -> SpeechSource,
     private val hooks: SessionHooks,
     private val marker: DeathMarker,
-    val log: EventLog,
+    override val log: EventLog,
     private val scope: CoroutineScope,
     private val clock: () -> Long,
     codeWord: String,
-) {
+) : ReadingControls {
     private val machine = ReadingMachine(codeWord)
     private val navigator = NavigatorCache(codeWord)
     private val lock = Mutex()
     private val focus = FocusPolicy()
     private val sleep = SleepTimer()
     private val _state = MutableStateFlow(SessionUi())
-    val state: StateFlow<SessionUi> = _state.asStateFlow()
+    override val state: StateFlow<SessionUi> = _state.asStateFlow()
 
     private var doc: DocumentRecord? = null
     private var sections: List<SectionInfo> = emptyList()
@@ -80,7 +80,7 @@ class ReadingSession(
         }
     }
 
-    suspend fun play(docId: Long, place: Place? = null) = lock.withLock {
+    override suspend fun play(docId: Long, place: Place?) = lock.withLock {
         if (doc?.id != docId || reading == null) load(docId) ?: return@withLock
         place?.let { dispatch(ReadingEvent.Tap(it)) }
         val opened = ensureSource() ?: return@withLock
@@ -89,17 +89,17 @@ class ReadingSession(
     }
 
     /** Play for the document already loaded. */
-    suspend fun resume() {
-        doc?.id?.let { play(it) }
+    override suspend fun resume() {
+        doc?.id?.let { play(it, null) }
     }
 
-    suspend fun pause() = lock.withLock {
+    override suspend fun pause() = lock.withLock {
         focus.userPaused()
         dispatch(ReadingEvent.Pause(PauseReason.USER))
     }
 
     /** Pause and let go of everything: the notification goes away. */
-    suspend fun stop() = lock.withLock {
+    override suspend fun stop() = lock.withLock {
         focus.userPaused()
         dispatch(ReadingEvent.Pause(PauseReason.USER))
         closeSource()
@@ -109,11 +109,11 @@ class ReadingSession(
         publish()
     }
 
-    suspend fun tap(place: Place) = lock.withLock { dispatch(ReadingEvent.Tap(place)) }
+    override suspend fun tap(place: Place) = lock.withLock { dispatch(ReadingEvent.Tap(place)) }
 
-    suspend fun skip(step: Step, forward: Boolean) = lock.withLock { dispatch(ReadingEvent.Skip(step, forward)) }
+    override suspend fun skip(step: Step, forward: Boolean) = lock.withLock { dispatch(ReadingEvent.Skip(step, forward)) }
 
-    suspend fun toggleBoost() {
+    override suspend fun toggleBoost() {
         val on = lock.withLock {
             dispatch(ReadingEvent.ToggleBoost)
             reading?.boostOn
@@ -121,7 +121,7 @@ class ReadingSession(
         saveBoost(on)
     }
 
-    suspend fun setSleepTimer(millis: Long?) = lock.withLock {
+    override suspend fun setSleepTimer(millis: Long?) = lock.withLock {
         sleep.set(millis)
         if (reading?.isActive == true) sleep.run(clock())
     }

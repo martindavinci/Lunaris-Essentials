@@ -9,7 +9,6 @@
     <string name="settings_about_version">Version %1$s</string>
     <string name="settings_about_author">By Martin DaVinci</string>
     <string name="settings_about_tagline">The everyday Android utilities, without the ads.</string>
-    <string name="settings_about_permissions">Needs no system permissions.</string>
     <string name="settings_source">Source code</string>
     <string name="settings_no_browser">No browser on this phone can open the link</string>
     <string name="source_url" translatable="false">https://github.com/martindavinci/Lunaris-Essentials/tree/main/lunaris-read-aloud</string>

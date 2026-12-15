@@ -18,6 +18,7 @@ private fun SettingsContentPreview() {
                 onBack = {},
                 onSetLanguage = {},
                 onOpenLicenses = {},
+                links = ReadingLinks({}, {}),
             )
         }
     }
