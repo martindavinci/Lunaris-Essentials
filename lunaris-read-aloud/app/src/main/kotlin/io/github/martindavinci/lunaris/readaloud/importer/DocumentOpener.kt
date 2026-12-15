@@ -15,19 +15,26 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 sealed interface OpenOutcome {
-    data class Opened(val docId: Long) : OpenOutcome
+    /** [twoColumns]: a PDF whose reading order may jump between columns; it is read, and the person told. */
+    data class Opened(val docId: Long, val twoColumns: Boolean = false) : OpenOutcome
     data object Unsupported : OpenOutcome
     data object TooBig : OpenOutcome
     data object Unreadable : OpenOutcome
     data object Protected : OpenOutcome
     data object Damaged : OpenOutcome
+    data object Scan : OpenOutcome
+    data class Locked(val pdf: LockedPdf, val wrong: Boolean) : OpenOutcome
 }
+
+/** A PDF waiting for its password: the private copy it will be read from. */
+data class LockedPdf(val path: String, val name: String, val uri: String?, val fingerprint: String)
 
 /** A file from the picker or from another app, read once into the store. */
 class DocumentOpener @Inject constructor(
     private val resolver: ContentResolver,
     private val importer: TextImporter,
     private val books: EpubImporter,
+    private val pdfs: PdfImporter,
     @param:Named(BOOKS) private val booksDir: File,
 ) {
     suspend fun open(uri: Uri, mime: String?): OpenOutcome = withContext(Dispatchers.IO) {
@@ -36,7 +43,7 @@ class DocumentOpener @Inject constructor(
             val head = resolver.openInputStream(uri)?.use { it.readUpTo(FileKinds.HEAD_SIZE) } ?: return@withContext OpenOutcome.Unreadable
             when (val format = FileKinds.of(name, mime ?: resolver.getType(uri), head)) {
                 Format.TEXT, Format.MARKDOWN -> text(uri, name, format)
-                Format.EPUB -> book(uri, name)
+                Format.EPUB, Format.PDF -> book(uri, name, format)
                 else -> OpenOutcome.Unsupported
             }
         } catch (_: IOException) {
@@ -53,18 +60,39 @@ class DocumentOpener @Inject constructor(
         return OpenOutcome.Opened(importer.file(TextDecoder.decode(bytes), name, uri.toString(), format))
     }
 
+    /** Reads a locked PDF again with [password], which goes no further than the reading page. */
+    suspend fun unlock(pdf: LockedPdf, password: String): OpenOutcome = withContext(Dispatchers.IO) { pdf(pdf, password) }
+
+    /** A locked PDF the person gave up on: its copy goes. */
+    fun forget(pdf: LockedPdf) {
+        File(pdf.path).delete()
+    }
+
+    private suspend fun pdf(pdf: LockedPdf, password: String?): OpenOutcome {
+        val file = File(pdf.path)
+        val outcome = when (val result = pdfs.import(file, pdf.name, pdf.uri, pdf.fingerprint, password)) {
+            is PdfResult.Started -> OpenOutcome.Opened(result.docId, result.twoColumns)
+            is PdfResult.NeedsPassword -> return OpenOutcome.Locked(pdf, result.wrong)
+            is PdfResult.Refused -> if (result.reason == PdfImporter.SCAN) OpenOutcome.Scan else OpenOutcome.Damaged
+        }
+        file.delete()
+        return outcome
+    }
+
     /** The book is copied, named by its hash, and imported from the copy: the original may go away meanwhile. */
-    private suspend fun book(uri: Uri, name: String): OpenOutcome {
+    private suspend fun book(uri: Uri, name: String, format: Format): OpenOutcome {
         booksDir.mkdirs()
         val partial = File.createTempFile(PARTIAL_PREFIX, null, booksDir)
         val digest = MessageDigest.getInstance(SHA_256)
         val size = resolver.openInputStream(uri)?.use { input -> copy(input, partial, digest) } ?: return OpenOutcome.Unreadable.also { partial.delete() }
         if (size > MAX_BOOK_BYTES) return OpenOutcome.TooBig.also { partial.delete() }
         val fingerprint = digest.digest().joinToString("") { "%02x".format(it) }
-        val file = File(booksDir, "$fingerprint$EPUB_SUFFIX")
+        val file = File(booksDir, "$fingerprint$BOOK_SUFFIX")
         if (file.exists()) partial.delete() else partial.renameTo(file)
         keepAccess(uri)
-        return when (val result = books.import(file, name.substringBeforeLast('.').ifBlank { name }, uri.toString(), fingerprint)) {
+        val title = name.substringBeforeLast('.').ifBlank { name }
+        if (format == Format.PDF) return pdf(LockedPdf(file.path, title, uri.toString(), fingerprint), password = null)
+        return when (val result = books.import(file, title, uri.toString(), fingerprint)) {
             is EpubResult.Started -> OpenOutcome.Opened(result.docId)
             is EpubResult.Refused -> {
                 file.delete()
@@ -121,7 +149,7 @@ class DocumentOpener @Inject constructor(
         private const val MAX_BOOK_BYTES = 200L * 1024 * 1024
         private const val BUFFER_SIZE = 64 * 1024
         private const val PARTIAL_PREFIX = "partial-"
-        private const val EPUB_SUFFIX = ".epub"
+        private const val BOOK_SUFFIX = ".book"
         private const val SHA_256 = "SHA-256"
     }
 }

@@ -31,6 +31,14 @@
     <string name="incoming_unreadable">파일을 읽을 수 없습니다</string>
     <string name="incoming_protected">이 책은 보호(DRM)되어 있어 소리 내어 읽을 수 없습니다</string>
     <string name="incoming_damaged">책이 손상되었거나 읽을 텍스트가 없습니다</string>
+    <string name="pdf_page_without_text">%1$d페이지에는 텍스트가 없습니다.</string>
+    <string name="incoming_scan">이 PDF는 페이지 이미지로 되어 있어 소리 내어 읽을 텍스트가 없습니다.</string>
+    <string name="incoming_two_columns">이 PDF는 2단으로 짜인 것 같습니다. 읽는 순서가 단 사이를 오갈 수 있습니다.</string>
+    <string name="password_title">이 PDF에는 비밀번호가 있습니다</string>
+    <string name="password_hint">비밀번호는 여는 데만 쓰이며 저장되지 않습니다.</string>
+    <string name="password_wrong">비밀번호가 틀렸습니다</string>
+    <string name="password_label">비밀번호</string>
+    <string name="password_open">열기</string>
     <string name="process_text_label">소리 내어 읽기</string>
     <string name="settings_section_reading">읽기</string>
     <string name="settings_speed">속도</string>

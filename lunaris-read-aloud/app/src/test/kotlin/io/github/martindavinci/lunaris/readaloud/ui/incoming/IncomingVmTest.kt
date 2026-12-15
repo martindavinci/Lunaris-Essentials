@@ -3,9 +3,12 @@ package io.github.martindavinci.lunaris.readaloud.ui.incoming
 import androidx.lifecycle.ViewModelStore
 import com.google.common.truth.Truth.assertThat
 import io.github.martindavinci.lunaris.readaloud.importer.IncomingText
+import io.github.martindavinci.lunaris.readaloud.importer.LockedPdf
 import io.github.martindavinci.lunaris.readaloud.importer.OpenOutcome
 import io.github.martindavinci.lunaris.readaloud.importer.TextImporter
+import io.github.martindavinci.lunaris.readaloud.store.DocumentRecord
 import io.github.martindavinci.lunaris.readaloud.store.FakeDocumentDao
+import io.github.martindavinci.lunaris.readaloud.store.Format
 import io.github.martindavinci.lunaris.readaloud.store.SentenceStore
 import io.github.martindavinci.lunaris.readaloud.text.IcuBreaker
 import io.github.martindavinci.lunaris.readaloud.text.SentenceSplitter
@@ -33,6 +36,10 @@ class IncomingVmTest {
     private var clipboard: String? = "Dagli appunti: questa è la seconda frase che il telefono deve leggere."
     private var clipboardReads = 0
     private val opened = mutableListOf<String>()
+    private val outcomes = ArrayDeque<OpenOutcome>()
+    private val passwords = mutableListOf<String>()
+    private val forgotten = mutableListOf<LockedPdf>()
+    private val locked = LockedPdf("/data/books/x.pdf", "Registro", "content://a/2", "abc")
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
@@ -47,7 +54,14 @@ class IncomingVmTest {
             override fun clipboard(): String? = clipboard.also { clipboardReads++ }
             override suspend fun open(uri: String, mime: String?): OpenOutcome {
                 opened += uri
-                return OpenOutcome.Unsupported
+                return outcomes.removeFirstOrNull() ?: OpenOutcome.Unsupported
+            }
+            override suspend fun unlock(pdf: LockedPdf, password: String): OpenOutcome {
+                passwords += password
+                return outcomes.removeFirst()
+            }
+            override fun forget(pdf: LockedPdf) {
+                forgotten += pdf
             }
         }
         return IncomingViewModel(importer, store, controls, sources, untitled = "Senza titolo").also { owners.put("vm", it) }
@@ -128,6 +142,54 @@ class IncomingVmTest {
         assertThat(offer.length).isEqualTo(text.length)
         assertThat(offer.minutes).isEqualTo(Math.round(text.length / (15f * 3.4f) / 60f))
         assertThat(offer.rate).isEqualTo(3.4f)
+    }
+
+    private fun pdfRequest() = IncomingText.Request(action = "android.intent.action.VIEW", mime = "application/pdf", data = "content://a/2")
+
+    private fun italianDocument(): Long = runBlocking {
+        store.begin(DocumentRecord(title = "Registro", format = Format.PDF, uri = null, privateFile = null, fingerprint = "abc", lang = "it"))
+    }
+
+    @Test fun lockedPdf_asksPassword_thenReads_withoutKeepingIt() {
+        val id = italianDocument()
+        outcomes += OpenOutcome.Locked(locked, wrong = false)
+        outcomes += OpenOutcome.Locked(locked, wrong = true)
+        outcomes += OpenOutcome.Opened(id)
+        val vm = vm()
+        vm.receive(pdfRequest())
+        assertThat(vm.state.value.password).isEqualTo(PasswordAsk(locked, wrong = false))
+        vm.onAction(IncomingAction.Unlock("sbagliata"))
+        assertThat(vm.state.value.password).isEqualTo(PasswordAsk(locked, wrong = true))
+        vm.onAction(IncomingAction.Unlock("Lunaris-2026"))
+        assertThat(passwords).containsExactly("sbagliata", "Lunaris-2026").inOrder()
+        assertThat(vm.state.value.password).isNull()
+        assertThat(controls.played).containsExactly(id)
+        assertThat(vm.state.value.toString()).doesNotContain("Lunaris-2026")
+    }
+
+    @Test fun passwordCancelled_dropsTheCopy() {
+        outcomes += OpenOutcome.Locked(locked, wrong = false)
+        val vm = vm()
+        vm.receive(pdfRequest())
+        vm.onAction(IncomingAction.CancelPassword)
+        assertThat(vm.state.value.password).isNull()
+        assertThat(forgotten).containsExactly(locked)
+    }
+
+    @Test fun twoColumns_readsAndWarns() {
+        val id = italianDocument()
+        outcomes += OpenOutcome.Opened(id, twoColumns = true)
+        val vm = vm()
+        vm.receive(pdfRequest())
+        assertThat(controls.played).containsExactly(id)
+        assertThat(vm.state.value.notice).isEqualTo(IncomingNotice.TWO_COLUMNS)
+    }
+
+    @Test fun scan_saysWhy() {
+        outcomes += OpenOutcome.Scan
+        val vm = vm()
+        vm.receive(pdfRequest())
+        assertThat(vm.state.value.notice).isEqualTo(IncomingNotice.SCAN)
     }
 
     @Test fun sharedFile_goesToTheOpener() {

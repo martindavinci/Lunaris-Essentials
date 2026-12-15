@@ -31,6 +31,14 @@
     <string name="incoming_unreadable">The file cannot be read</string>
     <string name="incoming_protected">This book is protected (DRM) and cannot be read aloud</string>
     <string name="incoming_damaged">The book is damaged, or has no text to read</string>
+    <string name="pdf_page_without_text">Page %1$d has no text.</string>
+    <string name="incoming_scan">This PDF is made of pictures of pages: there is no text to read aloud.</string>
+    <string name="incoming_two_columns">This PDF seems to be set in two columns: the reading may jump between them.</string>
+    <string name="password_title">This PDF has a password</string>
+    <string name="password_hint">The password is used only to open it, and is not kept.</string>
+    <string name="password_wrong">Wrong password</string>
+    <string name="password_label">Password</string>
+    <string name="password_open">Open</string>
     <string name="process_text_label">Read aloud</string>
     <string name="settings_section_reading">Reading</string>
     <string name="settings_speed">Speed</string>

@@ -31,6 +31,14 @@
     <string name="incoming_unreadable">Het bestand kan niet worden gelezen</string>
     <string name="incoming_protected">Dit boek is beveiligd (DRM) en kan niet worden voorgelezen</string>
     <string name="incoming_damaged">Het boek is beschadigd of bevat geen tekst om voor te lezen</string>
+    <string name="pdf_page_without_text">Pagina %1$d zonder tekst.</string>
+    <string name="incoming_scan">Deze pdf bestaat uit afbeeldingen van pagina\'s: er is geen tekst om voor te lezen.</string>
+    <string name="incoming_two_columns">Deze pdf lijkt in twee kolommen gezet: het voorlezen kan tussen de kolommen springen.</string>
+    <string name="password_title">Deze pdf heeft een wachtwoord</string>
+    <string name="password_hint">Het wachtwoord dient alleen om hem te openen en wordt niet bewaard.</string>
+    <string name="password_wrong">Verkeerd wachtwoord</string>
+    <string name="password_label">Wachtwoord</string>
+    <string name="password_open">Openen</string>
     <string name="process_text_label">Voorlezen</string>
     <string name="settings_section_reading">Voorlezen</string>
     <string name="settings_speed">Snelheid</string>

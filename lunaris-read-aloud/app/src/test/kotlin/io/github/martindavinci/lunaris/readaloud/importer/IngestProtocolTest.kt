@@ -10,15 +10,17 @@ class IngestProtocolTest {
     private val answer = """{"lang":"it","letters":true,"fellBack":false,"blocks":[{"kind":"heading","level":2,"text":"Il ritorno"},{"kind":"para","text":"Uno. Due."}]}"""
 
     /** A page that answers through [protocol], or stays silent for the first [silentTries] requests. */
-    private inner class FakePage(private val silentTries: Int = 0, private val parts: Int = 1) : IngestPort {
+    private inner class FakePage(private val silentTries: Int = 0, private val parts: Int = 1, private val reply: String = answer) : IngestPort {
         lateinit var protocol: IngestProtocol
         val sent = mutableListOf<Int>()
+        val calls = mutableListOf<IngestCall>()
         var restarts = 0
-        override fun send(id: Int, request: SectionRequest) {
+        override fun send(id: Int, call: IngestCall) {
             sent += id
+            calls += call
             if (sent.size <= silentTries) return
-            val size = (answer.length + parts - 1) / parts
-            answer.chunked(size).forEachIndexed { i, chunk -> protocol.part(id, i, parts, chunk) }
+            val size = (reply.length + parts - 1) / parts
+            reply.chunked(size).forEachIndexed { i, chunk -> protocol.part(id, i, parts, chunk) }
         }
         override fun restart() {
             restarts++
@@ -53,10 +55,28 @@ class IngestProtocolTest {
         assertThat(page.sent).hasSize(2)
     }
 
+    @Test fun pdfAnswer_becomesChapters() = runBlocking<Unit> {
+        val reply = """{"title":"Il registro","lang":"it","columns":true,"emptyPages":[2],"chapters":[{"title":"Uno","blocks":[{"kind":"heading","level":1,"text":"Uno","page":0},{"kind":"paragraph","text":"Testo.","page":1}]},{"title":null,"blocks":[]}]}"""
+        val page = FakePage(reply = reply)
+        val outcome = protocol(page).pdf("Lunaris-2026") as PdfOutcome.Read
+        assertThat(page.calls.single()).isEqualTo(IngestCall.Pdf("Lunaris-2026"))
+        assertThat(outcome.title).isEqualTo("Il registro")
+        assertThat(outcome.columns).isTrue()
+        assertThat(outcome.emptyPages).containsExactly(2)
+        assertThat(outcome.chapters.map { it.title }).containsExactly("Uno", null).inOrder()
+        assertThat(outcome.chapters[0].blocks).containsExactly(PdfBlock(BlockKind.HEADING, 1, "Uno", 0), PdfBlock(BlockKind.PARAGRAPH, 0, "Testo.", 1)).inOrder()
+    }
+
+    @Test fun pdfErrors_sayWhy() = runBlocking<Unit> {
+        assertThat(protocol(FakePage(reply = """{"error":"password"}""")).pdf(null)).isEqualTo(PdfOutcome.Locked(wrong = false))
+        assertThat(protocol(FakePage(reply = """{"error":"wrong-password"}""")).pdf("x")).isEqualTo(PdfOutcome.Locked(wrong = true))
+        assertThat(protocol(FakePage(reply = """{"error":"no-text"}""")).pdf(null)).isEqualTo(PdfOutcome.Scan)
+    }
+
     @Test fun pageError_isRetried_thenReported() = runBlocking<Unit> {
         lateinit var protocol: IngestProtocol
         val page = object : IngestPort {
-            override fun send(id: Int, request: SectionRequest) = protocol.failed(id, "TypeError: boom")
+            override fun send(id: Int, call: IngestCall) = protocol.failed(id, "TypeError: boom")
             override fun restart() = Unit
             override fun close() = Unit
         }

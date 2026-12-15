@@ -13,24 +13,27 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * The unseen page that turns a book's documents into blocks, with MochiReader's extract.js. It is never
- * attached to a window and can reach nothing but its own files and the files of [archive].
+ * The unseen page that turns a book's documents into blocks (MochiReader's extract.js) and a PDF into
+ * chapters (pdf.js and MochiReader's pdf-layout.js). It is never attached to a window and can reach nothing
+ * but its own files and those [files] gives, by path.
  */
-class IngestPage private constructor(private val context: Context, private val archive: SafeArchive) : IngestPort {
+class IngestPage private constructor(private val context: Context, private val files: (String) -> InputStream?) : IngestPort {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var protocol: IngestProtocol
     private var view: WebView? = null
     private var ready = false
-    private val queued = mutableListOf<Pair<Int, SectionRequest>>()
+    private val queued = mutableListOf<Pair<Int, IngestCall>>()
 
-    override fun send(id: Int, request: SectionRequest) {
-        main.post { if (ready) call(id, request) else queued += id to request }
+    override fun send(id: Int, call: IngestCall) {
+        main.post { if (ready) call(id, call) else queued += id to call }
     }
 
     override fun restart() {
@@ -44,13 +47,19 @@ class IngestPage private constructor(private val context: Context, private val a
         main.post(::destroy)
     }
 
-    private fun call(id: Int, request: SectionRequest) {
-        val url = Uri.Builder().scheme(HTTPS).authority(HOST).appendPath(BOOK).apply {
-            request.path.split('/').forEach(::appendPath)
-        }.build().toString()
-        val args = listOf(url, request.mediaType, request.lang.orEmpty()).joinToString(",") { JSONObject.quote(it) }
-        view?.evaluateJavascript("ingest.extract($id,$args)", null)
+    private fun call(id: Int, call: IngestCall) {
+        val script = when (call) {
+            is IngestCall.Section -> "ingest.extract($id,${args(url(call.request.path), call.request.mediaType, call.request.lang.orEmpty())})"
+            is IngestCall.Pdf -> "ingest.pdf($id,${args(url(PDF_NAME), call.password.orEmpty())})"
+        }
+        view?.evaluateJavascript(script, null)
     }
+
+    private fun url(path: String) = Uri.Builder().scheme(HTTPS).authority(HOST).appendPath(BOOK).apply {
+        path.split('/').forEach(::appendPath)
+    }.build().toString()
+
+    private fun args(vararg values: String) = values.joinToString(",") { JSONObject.quote(it) }
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     private fun create() {
@@ -84,7 +93,7 @@ class IngestPage private constructor(private val context: Context, private val a
         @JavascriptInterface fun ready() {
             main.post {
                 ready = true
-                queued.forEach { (id, request) -> call(id, request) }
+                queued.forEach { (id, queuedCall) -> call(id, queuedCall) }
                 queued.clear()
             }
         }
@@ -102,7 +111,8 @@ class IngestPage private constructor(private val context: Context, private val a
             return when {
                 segments.firstOrNull() == BOOK -> book(segments.drop(1).joinToString("/"))
                 segments.size == 1 && segments[0] == INDEX -> asset(INDEX, HTML)
-                ".." !in segments && segments.lastOrNull()?.endsWith(JS_SUFFIX) == true -> asset(segments.joinToString("/"), JAVASCRIPT)
+                ".." in segments || segments.isEmpty() -> refused()
+                segments.size == 1 || segments[0] in FOLDERS -> asset(segments.joinToString("/"), mimeOf(segments.last()))
                 else -> refused()
             }
         }
@@ -116,17 +126,16 @@ class IngestPage private constructor(private val context: Context, private val a
         }
     }
 
+    private fun mimeOf(name: String) = if (SCRIPT.containsMatchIn(name)) JAVASCRIPT else BINARY
+
     private fun asset(path: String, mime: String): WebResourceResponse = try {
-        WebResourceResponse(mime, UTF_8, context.assets.open("$ASSETS/$path"))
+        WebResourceResponse(mime, if (mime == BINARY) null else UTF_8, context.assets.open("$ASSETS/$path"))
     } catch (_: IOException) {
         refused()
     }
 
-    private fun book(path: String): WebResourceResponse = try {
-        archive.bytes(path)?.let { WebResourceResponse(BINARY, null, ByteArrayInputStream(it)) } ?: refused()
-    } catch (_: ArchiveRefused) {
-        refused()
-    }
+    private fun book(path: String): WebResourceResponse =
+        files(path)?.let { WebResourceResponse(BINARY, null, it) } ?: refused()
 
     private fun refused() = WebResourceResponse(BINARY, null, FORBIDDEN, FORBIDDEN_REASON, emptyMap(), ByteArrayInputStream(ByteArray(0)))
 
@@ -137,7 +146,8 @@ class IngestPage private constructor(private val context: Context, private val a
         private const val INDEX = "index.html"
         private const val ASSETS = "ingest"
         private const val BRIDGE = "LunarisIngest"
-        private const val JS_SUFFIX = ".js"
+        private val FOLDERS = setOf("speech", "pdf", "pdfjs")
+        private val SCRIPT = Regex("""\.m?js$""")
         private const val HTML = "text/html"
         private const val JAVASCRIPT = "text/javascript"
         private const val BINARY = "application/octet-stream"
@@ -145,9 +155,30 @@ class IngestPage private constructor(private val context: Context, private val a
         private const val FORBIDDEN = 403
         private const val FORBIDDEN_REASON = "Forbidden"
 
-        /** A reader for [archive] backed by a fresh page; WebViews are made on the main thread. */
-        suspend fun open(context: Context, archive: SafeArchive): SectionReader = withContext(Dispatchers.Main) {
-            val page = IngestPage(context.applicationContext, archive)
+        private const val PDF_NAME = "document.pdf"
+
+        /** A reader for the documents of [archive], backed by a fresh page. */
+        suspend fun open(context: Context, archive: SafeArchive): SectionReader = start(context) { path ->
+            try {
+                archive.bytes(path)?.let(::ByteArrayInputStream)
+            } catch (_: ArchiveRefused) {
+                null
+            }
+        }
+
+        /** Reads the PDF [file] on a fresh page, closed when done; the password goes no further than the page. */
+        suspend fun readPdf(context: Context, file: File, password: String?): PdfOutcome {
+            val protocol = start(context) { path -> if (path == PDF_NAME) file.inputStream() else null }
+            return try {
+                protocol.pdf(password)
+            } finally {
+                protocol.close()
+            }
+        }
+
+        /** WebViews are made on the main thread. */
+        private suspend fun start(context: Context, files: (String) -> InputStream?): IngestProtocol = withContext(Dispatchers.Main) {
+            val page = IngestPage(context.applicationContext, files)
             IngestProtocol(page).also { protocol ->
                 page.protocol = protocol
                 page.create()

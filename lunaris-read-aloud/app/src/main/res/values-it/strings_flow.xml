@@ -31,6 +31,14 @@
     <string name="incoming_unreadable">Il file non si può leggere</string>
     <string name="incoming_protected">Questo libro è protetto (DRM) e non si può leggere ad alta voce</string>
     <string name="incoming_damaged">Il libro è danneggiato o non ha testo da leggere</string>
+    <string name="pdf_page_without_text">Pagina %1$d senza testo.</string>
+    <string name="incoming_scan">Questo PDF è fatto di immagini delle pagine: non c\'è testo da leggere ad alta voce.</string>
+    <string name="incoming_two_columns">Questo PDF sembra impaginato su due colonne: la lettura potrebbe saltare dall\'una all\'altra.</string>
+    <string name="password_title">Questo PDF ha una password</string>
+    <string name="password_hint">La password serve solo ad aprirlo e non viene conservata.</string>
+    <string name="password_wrong">Password sbagliata</string>
+    <string name="password_label">Password</string>
+    <string name="password_open">Apri</string>
     <string name="process_text_label">Leggi ad alta voce</string>
     <string name="settings_section_reading">Lettura</string>
     <string name="settings_speed">Velocità</string>

@@ -36,6 +36,15 @@ class NoticesTest {
         assertThat(notices).contains("assets/ingest/speech")
     }
 
+    @Test fun includesPdfJsAndItsData() {
+        assertThat(notices).contains("PDF.js (pdfjs-dist) - Copyright Mozilla Foundation")
+        listOf("standard_fonts/LICENSE_FOXIT", "standard_fonts/LICENSE_LIBERATION", "cmaps/LICENSE").forEach { license ->
+            val text = File("src/main/assets/ingest/pdfjs/$license").readText().trim()
+            assertThat(notices).contains(text.lines().first { it.isNotBlank() }.trim())
+            assertThat(notices).contains(text.lines().last { it.isNotBlank() }.trim())
+        }
+    }
+
     @Test fun includesTheApacheLicense() {
         assertThat(notices).contains("Apache License\n                           Version 2.0")
         assertThat(notices).contains("END OF TERMS AND CONDITIONS")

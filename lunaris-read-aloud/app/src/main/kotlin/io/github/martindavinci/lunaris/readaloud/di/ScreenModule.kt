@@ -11,6 +11,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.martindavinci.lunaris.readaloud.R
 import io.github.martindavinci.lunaris.readaloud.importer.DocumentOpener
+import io.github.martindavinci.lunaris.readaloud.importer.LockedPdf
 import io.github.martindavinci.lunaris.readaloud.importer.OpenOutcome
 import io.github.martindavinci.lunaris.readaloud.ui.incoming.IncomingSources
 import io.github.martindavinci.lunaris.readaloud.ui.incoming.IncomingViewModel
@@ -41,6 +42,10 @@ object ScreenModule {
             }
 
             override suspend fun open(uri: String, mime: String?): OpenOutcome = opener.open(uri.toUri(), mime)
+
+            override suspend fun unlock(pdf: LockedPdf, password: String): OpenOutcome = opener.unlock(pdf, password)
+
+            override fun forget(pdf: LockedPdf) = opener.forget(pdf)
         }
 
     @Provides

@@ -31,6 +31,14 @@
     <string name="incoming_unreadable">ファイルを読み込めません</string>
     <string name="incoming_protected">この本は保護（DRM）されているため、読み上げできません</string>
     <string name="incoming_damaged">本が破損しているか、読み上げる文章がありません</string>
+    <string name="pdf_page_without_text">%1$d ページには文字がありません。</string>
+    <string name="incoming_scan">この PDF はページの画像でできているため、読み上げる文字がありません。</string>
+    <string name="incoming_two_columns">この PDF は 2 段組みのようです。読み上げが段の間で飛ぶことがあります。</string>
+    <string name="password_title">この PDF にはパスワードがあります</string>
+    <string name="password_hint">パスワードは開くためだけに使い、保存しません。</string>
+    <string name="password_wrong">パスワードが違います</string>
+    <string name="password_label">パスワード</string>
+    <string name="password_open">開く</string>
     <string name="process_text_label">読み上げ</string>
     <string name="settings_section_reading">読み上げ</string>
     <string name="settings_speed">速度</string>

@@ -1,0 +1,24 @@
+{
+  "package": "pdfjs-dist",
+  "version": "6.5.438",
+  "sha256": "7461aefcd27c4ef0dd76f9ca5760f09466eb6b3f934432670c12132e7b3d6faa",
+  "files": [
+    {
+      "from": "LICENSE",
+      "to": "LICENSE"
+    },
+    {
+      "from": "build/pdf.min.mjs",
+      "to": "pdf.min.mjs"
+    },
+    {
+      "from": "build/pdf.worker.min.mjs",
+      "to": "pdf.worker.min.mjs"
+    }
+  ],
+  "folders": [
+    "cmaps",
+    "standard_fonts"
+  ],
+  "exclude": []
+}

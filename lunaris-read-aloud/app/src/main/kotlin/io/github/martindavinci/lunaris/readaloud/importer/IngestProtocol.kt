@@ -1,12 +1,9 @@
 package io.github.martindavinci.lunaris.readaloud.importer
 
-import io.github.martindavinci.lunaris.readaloud.store.BlockKind
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
-import org.json.JSONException
-import org.json.JSONObject
 
 /** One document of the book to read: [spine] is its place in the reading order. */
 data class SectionRequest(val spine: Int, val path: String, val mediaType: String, val lang: String?)
@@ -27,9 +24,15 @@ fun interface SectionReaders {
     suspend fun open(archive: SafeArchive): SectionReader
 }
 
-/** The page side: asked to read a document under an id, it answers through [IngestProtocol.part] or [IngestProtocol.failed]. */
+/** What the page is asked: one document of a book, or a whole PDF. */
+sealed interface IngestCall {
+    data class Section(val request: SectionRequest) : IngestCall
+    data class Pdf(val password: String?) : IngestCall
+}
+
+/** The page side: asked under an id, it answers through [IngestProtocol.part] or [IngestProtocol.failed]. */
 interface IngestPort {
-    fun send(id: Int, request: SectionRequest)
+    fun send(id: Int, call: IngestCall)
 
     /** A fresh page, after one that stopped answering. */
     fun restart()
@@ -39,70 +42,75 @@ interface IngestPort {
 /**
  * Kotlin's half of the talk with the reading page. Every request has its own id, so an answer that comes
  * too late for its try is dropped. A page that does not answer in time is restarted and asked again; after
- * [TRIES] the document fails with a reason. Long answers come in parts.
+ * the last try the request fails with a reason. Long answers come in parts.
  */
-class IngestProtocol(private val port: IngestPort, private val timeoutMs: Long = TIMEOUT_MS) : SectionReader {
+class IngestProtocol(
+    private val port: IngestPort,
+    private val timeoutMs: Long = TIMEOUT_MS,
+    private val pdfTimeoutMs: Long = PDF_TIMEOUT_MS,
+) : SectionReader {
     private val ids = AtomicInteger()
-    private val waiting = ConcurrentHashMap<Int, CompletableDeferred<SectionOutcome>>()
+    private val waiting = ConcurrentHashMap<Int, CompletableDeferred<String?>>()
     private val parts = ConcurrentHashMap<Int, Array<String?>>()
+    private val failures = ConcurrentHashMap<Int, String>()
 
-    override suspend fun read(request: SectionRequest): SectionOutcome {
-        var outcome: SectionOutcome = SectionOutcome.Failed(NO_ANSWER)
-        for (attempt in 1..TRIES) {
+    override suspend fun read(request: SectionRequest): SectionOutcome =
+        ask(IngestCall.Section(request), timeoutMs, TRIES, IngestAnswers::section) { SectionOutcome.Failed(it) }
+
+    /** A whole PDF is read in one go: it gets a longer wait, and one try more after a page that died. */
+    suspend fun pdf(password: String?): PdfOutcome =
+        ask(IngestCall.Pdf(password), pdfTimeoutMs, PDF_TRIES, IngestAnswers::pdf) { PdfOutcome.Failed(it) }
+
+    private suspend fun <T> ask(call: IngestCall, timeout: Long, tries: Int, decode: (String) -> T?, failed: (String) -> T): T {
+        var reason = NO_ANSWER
+        for (attempt in 1..tries) {
             if (attempt > 1) port.restart()
             val id = ids.incrementAndGet()
-            val answer = CompletableDeferred<SectionOutcome>().also { waiting[id] = it }
-            port.send(id, request)
-            outcome = withTimeoutOrNull(timeoutMs) { answer.await() } ?: SectionOutcome.Failed(NO_ANSWER)
+            val answer = CompletableDeferred<String?>().also { waiting[id] = it }
+            port.send(id, call)
+            val json = withTimeoutOrNull(timeout) { answer.await() }
             waiting.remove(id)
             parts.remove(id)
-            if (outcome is SectionOutcome.Read) return outcome
+            val error = failures.remove(id)
+            reason = when {
+                json != null -> return decode(json) ?: failed(BAD_ANSWER)
+                error != null -> error
+                else -> NO_ANSWER
+            }
         }
-        return outcome
+        return failed(reason)
     }
 
     /** Part [index] of [count] of the answer to [id]. */
     fun part(id: Int, index: Int, count: Int, chunk: String) {
         val answer = waiting[id] ?: return
-        if (count !in 1..MAX_PARTS || index !in 0 until count) return answer.fail(BAD_ANSWER)
+        if (count !in 1..MAX_PARTS || index !in 0 until count) return fail(id, BAD_ANSWER)
         val pieces = parts.getOrPut(id) { arrayOfNulls(count) }
-        if (pieces.size != count) return answer.fail(BAD_ANSWER)
+        if (pieces.size != count) return fail(id, BAD_ANSWER)
         pieces[index] = chunk
         if (pieces.any { it == null }) return
         parts.remove(id)
-        answer.complete(decode(pieces.joinToString("")))
+        answer.complete(pieces.joinToString(""))
     }
 
-    fun failed(id: Int, @Suppress("UNUSED_PARAMETER") error: String) {
-        waiting[id]?.fail(PAGE_ERROR)
+    fun failed(id: Int, @Suppress("UNUSED_PARAMETER") error: String) = fail(id, PAGE_ERROR)
+
+    private fun fail(id: Int, reason: String) {
+        val answer = waiting[id] ?: return
+        failures[id] = reason
+        answer.complete(null)
     }
 
     override fun close() = port.close()
-
-    private fun CompletableDeferred<SectionOutcome>.fail(reason: String) {
-        complete(SectionOutcome.Failed(reason))
-    }
-
-    private fun decode(json: String): SectionOutcome = try {
-        val root = JSONObject(json)
-        val list = root.getJSONArray("blocks")
-        val blocks = (0 until list.length()).mapNotNull { i ->
-            val block = list.getJSONObject(i)
-            val kind = KINDS[block.optString("kind")] ?: return@mapNotNull null
-            RawBlock(kind, block.optInt("level", 0), block.optString("text"))
-        }
-        SectionOutcome.Read(blocks, root.optString("lang").ifBlank { null }, root.optBoolean("letters"), root.optBoolean("fellBack"))
-    } catch (_: JSONException) {
-        SectionOutcome.Failed(BAD_ANSWER)
-    }
 
     companion object {
         const val TRIES = 3
         const val NO_ANSWER = "no_answer"
         const val PAGE_ERROR = "page_error"
         const val BAD_ANSWER = "bad_answer"
+        const val PDF_TRIES = 2
         private const val TIMEOUT_MS = 30_000L
+        private const val PDF_TIMEOUT_MS = 5 * 60_000L
         private const val MAX_PARTS = 4096
-        private val KINDS = mapOf("heading" to BlockKind.HEADING, "para" to BlockKind.PARAGRAPH, "item" to BlockKind.ITEM, "cell" to BlockKind.CELL)
     }
 }

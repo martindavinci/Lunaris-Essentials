@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Reads one document of a book for Lunaris Read Aloud: the app asks with ingest.extract(), the answer goes
-// back through LunarisIngest.part() in pieces. The book's documents are parsed, never shown: a document made
-// by DOMParser runs no script and loads nothing.
+// Reads for Lunaris Read Aloud: one document of a book with ingest.extract(), a whole PDF with ingest.pdf(). The
+// answer goes back through LunarisIngest.part() in pieces. The book's documents are parsed, never shown: a document
+// made by DOMParser runs no script and loads nothing.
 import { extractBlocks } from './speech/extract.js';
 
 const XHTML = 'http://www.w3.org/1999/xhtml';
@@ -61,6 +61,11 @@ function pieces(text) {
   return out.length ? out : [''];
 }
 
+function send(id, answer) {
+  const parts = pieces(JSON.stringify(answer));
+  parts.forEach((part, i) => LunarisIngest.part(id, i, parts.length, part));
+}
+
 async function extract(id, url, type, lang) {
   try {
     const response = await fetch(url);
@@ -70,18 +75,54 @@ async function extract(id, url, type, lang) {
     const root = doc.body ?? doc.documentElement;
     const docLang = langOf(doc, lang);
     const blocks = root ? extractBlocks(root, { sourceMode: 'skip', lang: docLang }) : [];
-    const answer = JSON.stringify({
+    send(id, {
       lang: docLang,
       letters: LETTER.test(root?.textContent ?? ''),
       fellBack,
       blocks: blocks.map(({ kind, level, sentences }) => ({ kind, level: level ?? 0, text: sentences.map((s) => s.text).join(' ') })),
     });
-    const parts = pieces(answer);
-    parts.forEach((part, i) => LunarisIngest.part(id, i, parts.length, part));
   } catch (error) {
     LunarisIngest.failed(id, String(error));
   }
 }
 
-window.ingest = { extract };
+/** A figure is read by its caption, if it has one; the rest of a PDF's blocks as they are. */
+function readable(block) {
+  if (block.kind !== 'figure') return block;
+  return block.caption ? { kind: 'paragraph', text: block.caption, page: block.page } : null;
+}
+
+async function pdf(id, url, password) {
+  try {
+    const [pdfjs, { PdfError, readPdf, releasePdf }, { reflow }, { pagesWithoutText, twoColumns }] = await Promise.all([
+      import('./pdfjs/pdf.min.mjs'), import('./pdf/pdf-source.js'), import('./pdf/pdf-layout.js'), import('./pdf/pdf-checks.js'),
+    ]);
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdfjs/pdf.worker.min.mjs', import.meta.url).href;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = new Uint8Array(await response.arrayBuffer());
+    let read;
+    try {
+      read = await readPdf(data, pdfjs, {
+        password: password || undefined,
+        disableFontFace: true,
+        cMapUrl: new URL('./pdfjs/cmaps/', import.meta.url).href,
+        cMapPacked: true,
+        standardFontDataUrl: new URL('./pdfjs/standard_fonts/', import.meta.url).href,
+      });
+    } catch (error) {
+      if (!(error instanceof PdfError)) throw error;
+      send(id, { error: error.code === 'password' && password ? 'wrong-password' : error.code });
+      return;
+    }
+    const { info, pages, marks } = read;
+    const chapters = reflow(pages, marks).map(({ title, blocks }) => ({ title, blocks: blocks.map(readable).filter(Boolean) }));
+    await releasePdf(read.pdf);
+    send(id, { title: info.title, lang: info.language, columns: twoColumns(pages), emptyPages: pagesWithoutText(pages), chapters });
+  } catch (error) {
+    LunarisIngest.failed(id, String(error));
+  }
+}
+
+window.ingest = { extract, pdf };
 LunarisIngest.ready();

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.martindavinci.lunaris.readaloud.importer.Incoming
 import io.github.martindavinci.lunaris.readaloud.importer.IncomingText
+import io.github.martindavinci.lunaris.readaloud.importer.LockedPdf
 import io.github.martindavinci.lunaris.readaloud.importer.OpenOutcome
 import io.github.martindavinci.lunaris.readaloud.importer.PasteTitle
 import io.github.martindavinci.lunaris.readaloud.importer.TextImporter
@@ -26,7 +27,12 @@ import kotlinx.coroutines.launch
 interface IncomingSources {
     fun clipboard(): String?
     suspend fun open(uri: String, mime: String?): OpenOutcome
+    suspend fun unlock(pdf: LockedPdf, password: String): OpenOutcome
+    fun forget(pdf: LockedPdf)
 }
+
+/** A locked PDF waiting for its password; [wrong] after one that did not open it. The password is never kept. */
+data class PasswordAsk(val pdf: LockedPdf, val wrong: Boolean)
 
 /** A text that arrived while another one is being read: read it now, keep it for later, or drop it. */
 data class Offer(
@@ -38,10 +44,15 @@ data class Offer(
     val preview: String,
 )
 
-enum class IncomingNotice { ONLY_LINK, EMPTY_CLIPBOARD, UNSUPPORTED, TOO_BIG, UNREADABLE, PROTECTED, DAMAGED }
+enum class IncomingNotice { ONLY_LINK, EMPTY_CLIPBOARD, UNSUPPORTED, TOO_BIG, UNREADABLE, PROTECTED, DAMAGED, SCAN, TWO_COLUMNS }
 
 /** [languageFor]: a text just received whose language could not be told; it is read once the person says it. */
-data class IncomingUiState(val offer: Offer? = null, val notice: IncomingNotice? = null, val languageFor: Long? = null)
+data class IncomingUiState(
+    val offer: Offer? = null,
+    val notice: IncomingNotice? = null,
+    val languageFor: Long? = null,
+    val password: PasswordAsk? = null,
+)
 
 sealed interface IncomingAction {
     data object Paste : IncomingAction
@@ -51,6 +62,9 @@ sealed interface IncomingAction {
     data object Dismiss : IncomingAction
     data class SetLanguage(val lang: String) : IncomingAction
     data object CancelLanguage : IncomingAction
+
+    class Unlock(val password: String) : IncomingAction
+    data object CancelPassword : IncomingAction
 }
 
 /** Everything that brings text in: shares, "open with", the paste button and the file picker. */
@@ -80,15 +94,23 @@ class IncomingViewModel @Inject constructor(
     }
 
     fun openFile(uri: String, mime: String?) {
-        viewModelScope.launch {
-            when (val outcome = sources.open(uri, mime)) {
-                is OpenOutcome.Opened -> readOrAsk(outcome.docId)
-                OpenOutcome.Unsupported -> notice(IncomingNotice.UNSUPPORTED)
-                OpenOutcome.TooBig -> notice(IncomingNotice.TOO_BIG)
-                OpenOutcome.Unreadable -> notice(IncomingNotice.UNREADABLE)
-                OpenOutcome.Protected -> notice(IncomingNotice.PROTECTED)
-                OpenOutcome.Damaged -> notice(IncomingNotice.DAMAGED)
+        viewModelScope.launch { handle(sources.open(uri, mime)) }
+    }
+
+    private suspend fun handle(outcome: OpenOutcome) {
+        _state.value = _state.value.copy(password = (outcome as? OpenOutcome.Locked)?.let { PasswordAsk(it.pdf, it.wrong) })
+        when (outcome) {
+            is OpenOutcome.Opened -> {
+                readOrAsk(outcome.docId)
+                if (outcome.twoColumns) notice(IncomingNotice.TWO_COLUMNS)
             }
+            is OpenOutcome.Locked -> Unit
+            OpenOutcome.Unsupported -> notice(IncomingNotice.UNSUPPORTED)
+            OpenOutcome.TooBig -> notice(IncomingNotice.TOO_BIG)
+            OpenOutcome.Unreadable -> notice(IncomingNotice.UNREADABLE)
+            OpenOutcome.Protected -> notice(IncomingNotice.PROTECTED)
+            OpenOutcome.Damaged -> notice(IncomingNotice.DAMAGED)
+            OpenOutcome.Scan -> notice(IncomingNotice.SCAN)
         }
     }
 
@@ -111,6 +133,13 @@ class IncomingViewModel @Inject constructor(
                 }
             }
             IncomingAction.CancelLanguage -> _state.value = _state.value.copy(languageFor = null)
+            is IncomingAction.Unlock -> _state.value.password?.let { ask ->
+                viewModelScope.launch { handle(sources.unlock(ask.pdf, action.password)) }
+            }
+            IncomingAction.CancelPassword -> _state.value.password?.let { ask ->
+                sources.forget(ask.pdf)
+                _state.value = _state.value.copy(password = null)
+            }
         }
     }
 

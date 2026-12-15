@@ -28,6 +28,7 @@ private const val PREVIEW_LINES = 4
 @Composable
 fun IncomingDialogs(state: IncomingUiState, onAction: (IncomingAction) -> Unit) {
     state.offer?.let { OfferDialog(it, onAction) }
+    state.password?.let { PasswordDialog(it, onAction) }
     if (state.languageFor != null) {
         LanguageQuestion(onChoose = { onAction(IncomingAction.SetLanguage(it)) }, onDismiss = { onAction(IncomingAction.CancelLanguage) })
     }
@@ -76,6 +77,8 @@ private fun noticeText(notice: IncomingNotice): Int = when (notice) {
     IncomingNotice.UNREADABLE -> R.string.incoming_unreadable
     IncomingNotice.PROTECTED -> R.string.incoming_protected
     IncomingNotice.DAMAGED -> R.string.incoming_damaged
+    IncomingNotice.SCAN -> R.string.incoming_scan
+    IncomingNotice.TWO_COLUMNS -> R.string.incoming_two_columns
 }
 
 @Preview

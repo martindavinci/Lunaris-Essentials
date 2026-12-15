@@ -31,6 +31,14 @@
     <string name="incoming_unreadable">Die Datei kann nicht gelesen werden</string>
     <string name="incoming_protected">Dieses Buch ist geschützt (DRM) und kann nicht vorgelesen werden</string>
     <string name="incoming_damaged">Das Buch ist beschädigt oder enthält keinen Text zum Vorlesen</string>
+    <string name="pdf_page_without_text">Seite %1$d ohne Text.</string>
+    <string name="incoming_scan">Dieses PDF besteht aus Bildern der Seiten: Es gibt keinen Text zum Vorlesen.</string>
+    <string name="incoming_two_columns">Dieses PDF scheint zweispaltig gesetzt zu sein: Das Vorlesen kann zwischen den Spalten springen.</string>
+    <string name="password_title">Dieses PDF hat ein Passwort</string>
+    <string name="password_hint">Das Passwort dient nur zum Öffnen und wird nicht gespeichert.</string>
+    <string name="password_wrong">Falsches Passwort</string>
+    <string name="password_label">Passwort</string>
+    <string name="password_open">Öffnen</string>
     <string name="process_text_label">Vorlesen</string>
     <string name="settings_section_reading">Vorlesen</string>
     <string name="settings_speed">Geschwindigkeit</string>

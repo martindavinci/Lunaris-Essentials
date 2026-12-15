@@ -31,6 +31,14 @@
     <string name="incoming_unreadable">Nie można odczytać pliku</string>
     <string name="incoming_protected">Ta książka jest zabezpieczona (DRM) i nie można jej odczytać na głos</string>
     <string name="incoming_damaged">Książka jest uszkodzona lub nie zawiera tekstu do przeczytania</string>
+    <string name="pdf_page_without_text">Strona %1$d bez tekstu.</string>
+    <string name="incoming_scan">Ten PDF składa się z obrazów stron: nie ma tekstu do odczytania na głos.</string>
+    <string name="incoming_two_columns">Ten PDF wygląda na złożony w dwóch kolumnach: czytanie może przeskakiwać między nimi.</string>
+    <string name="password_title">Ten PDF ma hasło</string>
+    <string name="password_hint">Hasło służy tylko do otwarcia i nie jest zapisywane.</string>
+    <string name="password_wrong">Nieprawidłowe hasło</string>
+    <string name="password_label">Hasło</string>
+    <string name="password_open">Otwórz</string>
     <string name="process_text_label">Czytaj na głos</string>
     <string name="settings_section_reading">Czytanie</string>
     <string name="settings_speed">Prędkość</string>
