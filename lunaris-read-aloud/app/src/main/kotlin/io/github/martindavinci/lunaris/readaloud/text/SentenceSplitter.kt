@@ -38,18 +38,18 @@ class SentenceSplitter(private val breaker: SentenceBreaker) {
     companion object {
         const val MAX_SENTENCE = 500
 
-        private val OPENS_NEXT_WORD = Regex("""[\s ][.!?]$""")
+        private val OPENS_NEXT_WORD = Regex("""[\s\u00A0][.!?]$""")
         private val ORDINAL_LANGUAGES = setOf("de", "pl")
         private val LIST_NUMBER = Regex("""^\d+\.$""")
         private val OPENING_PUNCTUATION = Regex("""^[^\p{L}\p{N}]+""")
         private val JOINED_START = Regex("""^.*['’/]""")
         private val INITIAL = Regex("""^\p{Lu}\.$""")
-        private val SPACES = Regex("""[\s ﻿]+""")
+        private val SPACES = Regex("""[\s\u00A0\uFEFF]+""")
 
         private fun localeOf(lang: String?): Locale =
             LanguageTags.parse(lang)?.let(Locale::forLanguageTag) ?: Locale.ROOT
 
-        internal fun isSpace(c: Char) = c.isWhitespace() || c == ' ' || c == '﻿'
+        internal fun isSpace(c: Char) = c.isWhitespace() || c == '\u00A0' || c == '\uFEFF'
 
         internal fun trim(text: String, range: IntRange): IntRange {
             var start = range.first

@@ -21,6 +21,6 @@ class SplitterIcuTest {
     }
 
     @Test fun cleaner_regexesCompileOnAndroid() {
-        assertThat(TextCleaner.clean("Fatto 🎉 su https://x.org.")).isEqualTo("Fatto su.")
+        assertThat(TextCleaner.clean("Fatto \uD83C\uDF89 su https://x.org.")).isEqualTo("Fatto su.")
     }
 }

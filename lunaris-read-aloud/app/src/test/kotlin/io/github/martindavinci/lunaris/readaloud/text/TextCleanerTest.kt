@@ -11,8 +11,8 @@ class TextCleanerTest {
     }
 
     @Test fun emojiBeforeAFullStop_goes_theStopStays() {
-        assertThat(clean("Fatto 🎉.")).isEqualTo("Fatto.")
-        assertThat(clean("1️⃣ Primo")).isEqualTo("Primo")
+        assertThat(clean("Fatto \uD83C\uDF89.")).isEqualTo("Fatto.")
+        assertThat(clean("1\uFE0F\u20E3 Primo")).isEqualTo("Primo")
     }
 
     @Test fun webAddresses_areNotRead() {
@@ -22,14 +22,14 @@ class TextCleanerTest {
     }
 
     @Test fun invisibleCharacters_go() {
-        assertThat(clean("co­me ﻿stai​?")).isEqualTo("come stai?")
+        assertThat(clean("co\u00ADme \uFEFFstai\u200B?")).isEqualTo("come stai?")
     }
 
     @Test fun spaces_includingNoBreak_collapse() {
-        assertThat(clean("  a  b \n c  ")).isEqualTo("a b c")
+        assertThat(clean("  a\u00A0\u00A0b \n c  ")).isEqualTo("a b c")
     }
 
     @Test fun textWithoutWords_isEmpty() {
-        assertThat(clean("😀 😀")).isEmpty()
+        assertThat(clean("\uD83D\uDE00 \uD83D\uDE00")).isEmpty()
     }
 }
