@@ -11,10 +11,9 @@ import io.github.martindavinci.lunaris.readaloud.store.Place
  * a dead engine becomes "Recovering", then "Failed" with a tone, never silence.
  */
 class ReadingMachine(private val codeWord: String) {
-    private var cached: Pair<Book, Navigator>? = null
+    private val navigators = NavigatorCache(codeWord)
 
-    private fun nav(book: Book): Navigator =
-        cached?.takeIf { it.first === book }?.second ?: Navigator(book, codeWord).also { cached = book to it }
+    private fun nav(book: Book): Navigator = navigators.of(book)
 
     fun reduce(state: ReadingState, event: ReadingEvent, now: Long): Pair<ReadingState, List<EngineCommand>> {
         val nav = nav(state.book)

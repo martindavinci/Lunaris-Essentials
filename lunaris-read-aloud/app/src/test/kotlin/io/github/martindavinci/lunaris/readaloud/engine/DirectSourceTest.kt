@@ -49,6 +49,11 @@ class DirectSourceTest {
         assertThat(engine.appliedVoice).isEqualTo(Voices.itBetter.name)
     }
 
+    @Test fun noVoiceForLanguage_isReported() = runBlocking<Unit> {
+        assertThat(source.open(VoiceChoice(null, "ja"), 1f)).isEqualTo(OpenResult.NoVoice("ja"))
+        assertThat(source.open(VoiceChoice(null, null), 1f)).isEqualTo(OpenResult.Ready(null))
+    }
+
     @Test fun engineThatNeverStarts_fails() = runBlocking<Unit> {
         engine.initResult = false
         assertThat(source.open(VoiceChoice(null, "it"), 1f)).isEqualTo(OpenResult.EngineFailed)

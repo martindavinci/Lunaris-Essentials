@@ -1,0 +1,20 @@
+<resources>
+    <string name="state_idle">Gotowe do czytania</string>
+    <string name="state_waiting">Przygotowuję tekst…</string>
+    <string name="state_starting">Uruchamiam głos…</string>
+    <string name="state_playing">Czytanie</string>
+    <string name="state_recovering">Ponowne uruchamianie głosu…</string>
+    <string name="state_finished">Koniec dokumentu</string>
+    <string name="state_paused">Wstrzymano</string>
+    <string name="state_paused_call">Wstrzymano z powodu połączenia</string>
+    <string name="state_paused_other_audio">Wstrzymano: inna aplikacja odtwarza dźwięk</string>
+    <string name="state_paused_headphones">Wstrzymano: odłączono słuchawki</string>
+    <string name="state_paused_timer">Wstrzymano przez wyłącznik czasowy</string>
+    <string name="state_paused_chapter_end">Koniec rozdziału</string>
+    <string name="state_failed_engine">Głos przestał odpowiadać</string>
+    <string name="state_failed_no_text">Ten dokument nie zawiera tekstu do przeczytania</string>
+    <string name="state_failed_no_voice">Brak zainstalowanego głosu dla tego języka</string>
+    <string name="action_boost">Boost</string>
+    <string name="action_stop">Zatrzymaj</string>
+    <string name="spoken_code">kod</string>
+</resources>

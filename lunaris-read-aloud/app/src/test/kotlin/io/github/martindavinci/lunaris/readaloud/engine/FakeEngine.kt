@@ -23,6 +23,8 @@ class FakeEngine(private val installed: List<VoiceInfo>) : TtsPort {
     var shutdowns = 0
     private var onInit: ((Boolean) -> Unit)? = null
     private var listener: TtsListener? = null
+    private val queue = ArrayDeque<Request>()
+    private var sounding: Request? = null
 
     override fun start(onInit: (Boolean) -> Unit, listener: TtsListener) {
         this.onInit = onInit
@@ -42,9 +44,17 @@ class FakeEngine(private val installed: List<VoiceInfo>) : TtsPort {
         appliedRate = rate
     }
 
+    /** Like a real engine: one utterance sounds at a time, the next starts when it ends. */
     override fun speak(text: String, id: String) {
-        requests += Request(id, text, appliedVoice, appliedRate)
-        answer(id) { listener!!.onStart(id) }
+        val request = Request(id, text, appliedVoice, appliedRate)
+        requests += request
+        queue.addLast(request)
+        while (sounding == null && queue.isNotEmpty()) {
+            val next = queue.removeFirst()
+            sounding = next
+            answer(next.id) { listener!!.onStart(next.id) }
+            if (finish || failNetwork || refuse) sounding = null
+        }
     }
 
     override fun synthesize(text: String, id: String, file: File) {
@@ -54,10 +64,14 @@ class FakeEngine(private val installed: List<VoiceInfo>) : TtsPort {
 
     override fun stop() {
         stops++
+        queue.clear()
+        sounding = null
     }
 
     override fun shutdown() {
         shutdowns++
+        queue.clear()
+        sounding = null
     }
 
     fun done(id: String) = listener!!.onDone(id)

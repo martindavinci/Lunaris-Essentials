@@ -1,0 +1,20 @@
+<resources>
+    <string name="state_idle">准备朗读</string>
+    <string name="state_waiting">正在准备文本…</string>
+    <string name="state_starting">正在启动语音…</string>
+    <string name="state_playing">正在朗读</string>
+    <string name="state_recovering">正在重启语音…</string>
+    <string name="state_finished">文档结束</string>
+    <string name="state_paused">已暂停</string>
+    <string name="state_paused_call">因通话暂停</string>
+    <string name="state_paused_other_audio">已暂停：其他应用正在播放声音</string>
+    <string name="state_paused_headphones">已暂停：耳机已断开</string>
+    <string name="state_paused_timer">已被睡眠定时器暂停</string>
+    <string name="state_paused_chapter_end">本章结束</string>
+    <string name="state_failed_engine">语音没有响应</string>
+    <string name="state_failed_no_text">此文档没有可朗读的文本</string>
+    <string name="state_failed_no_voice">未安装此语言的语音</string>
+    <string name="action_boost">加速</string>
+    <string name="action_stop">停止</string>
+    <string name="spoken_code">代码</string>
+</resources>

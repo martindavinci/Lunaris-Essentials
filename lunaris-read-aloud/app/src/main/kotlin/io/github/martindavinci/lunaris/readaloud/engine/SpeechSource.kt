@@ -13,6 +13,9 @@ data class VoiceChoice(val name: String?, val lang: String?)
 sealed interface OpenResult {
     /** [voice] null: the engine's own default. [replacedMissing]: the chosen voice is no longer installed. */
     data class Ready(val voice: VoiceInfo?, val replacedMissing: Boolean = false) : OpenResult
+
+    /** The phone has no voice for the document's language: reading it with another would be nonsense. */
+    data class NoVoice(val lang: String) : OpenResult
     data object EngineFailed : OpenResult
 }
 
@@ -54,7 +57,9 @@ abstract class EngineSource(protected val port: TtsPort) : SpeechSource, TtsList
         if (!startEngine()) return OpenResult.EngineFailed
         catalog = VoiceCatalog(port.voices())
         val chosen = catalog.byName(voice.name)
-        this.voice = chosen ?: catalog.bestFor(voice.lang)
+        val best = chosen ?: catalog.bestFor(voice.lang)
+        if (best == null && voice.lang != null && catalog.voices.isNotEmpty()) return OpenResult.NoVoice(voice.lang)
+        this.voice = best
         applySettings()
         return OpenResult.Ready(this.voice, replacedMissing = voice.name != null && chosen == null)
     }

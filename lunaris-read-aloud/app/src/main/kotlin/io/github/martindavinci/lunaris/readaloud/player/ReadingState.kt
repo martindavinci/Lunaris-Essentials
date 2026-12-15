@@ -4,7 +4,7 @@ import io.github.martindavinci.lunaris.readaloud.store.Place
 
 enum class PauseReason { USER, CALL, OTHER_AUDIO, HEADPHONES, TIMER, CHAPTER_END }
 
-enum class FailReason { ENGINE_SILENT, NO_TEXT }
+enum class FailReason { ENGINE_SILENT, NO_TEXT, NO_VOICE }
 
 /** One at a time, and always with a reason the screen and the notification can say. */
 sealed interface Status {

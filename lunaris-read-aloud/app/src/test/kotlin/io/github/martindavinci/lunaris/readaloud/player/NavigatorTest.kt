@@ -53,6 +53,12 @@ class NavigatorTest {
         assertThat(nav.nearest(null)).isEqualTo(Place(0, 0, 0))
     }
 
+    @Test fun progress_runsFromZeroToOne() {
+        assertThat(nav.progress(Place(0, 0, 0))).isEqualTo(0f)
+        assertThat(nav.progress(Place(1, 0, 1))).isEqualTo(1f)
+        assertThat(nav.progress(Place(0, 1, 0))).isEqualTo(0.5f)
+    }
+
     @Test fun lastOfSection() {
         assertThat(nav.isLastOfSection(Place(0, 1, 0))).isTrue()
         assertThat(nav.isLastOfSection(Place(0, 0, 1))).isFalse()

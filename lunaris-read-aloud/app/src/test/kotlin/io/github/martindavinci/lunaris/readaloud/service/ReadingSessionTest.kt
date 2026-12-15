@@ -1,0 +1,148 @@
+package io.github.martindavinci.lunaris.readaloud.service
+
+import com.google.common.truth.Truth.assertThat
+import io.github.martindavinci.lunaris.readaloud.engine.DirectSource
+import io.github.martindavinci.lunaris.readaloud.engine.FakeEngine
+import io.github.martindavinci.lunaris.readaloud.engine.Voices
+import io.github.martindavinci.lunaris.readaloud.player.Books
+import io.github.martindavinci.lunaris.readaloud.player.FailReason
+import io.github.martindavinci.lunaris.readaloud.player.PauseReason
+import io.github.martindavinci.lunaris.readaloud.player.Status
+import io.github.martindavinci.lunaris.readaloud.settings.AppSettings
+import io.github.martindavinci.lunaris.readaloud.store.DocumentRecord
+import io.github.martindavinci.lunaris.readaloud.store.FakeDocumentDao
+import io.github.martindavinci.lunaris.readaloud.store.Format
+import io.github.martindavinci.lunaris.readaloud.store.ImportStatus
+import io.github.martindavinci.lunaris.readaloud.store.Place
+import io.github.martindavinci.lunaris.readaloud.store.SentenceStore
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ReadingSessionTest {
+    private class Hooks : SessionHooks {
+        var reading = false
+        var focus = false
+        var alarms = 0
+        override fun reading(on: Boolean) {
+            reading = on
+        }
+        override fun holdFocus(on: Boolean) {
+            focus = on
+        }
+        override fun stillReading() = Unit
+        override fun alarm() {
+            alarms++
+        }
+    }
+
+    private class Flag : MarkerStore {
+        override var docId: Long? = null
+    }
+
+    private val engine = FakeEngine(Voices.all).apply { finish = false }
+    private val store = SentenceStore(FakeDocumentDao()) { 1L }
+    private val hooks = Hooks()
+    private val flag = Flag()
+    private val settings = MutableStateFlow(AppSettings(normalRate = 1.2f, boostRate = 3f))
+    private var savedBoost: Boolean? = null
+
+    private fun TestScope.session() = ReadingSession(
+        store = store,
+        settings = settings,
+        saveBoost = { savedBoost = it },
+        sourceFor = { DirectSource(engine) },
+        hooks = hooks,
+        marker = DeathMarker(flag),
+        log = EventLog { 0L },
+        scope = backgroundScope,
+        clock = { testScheduler.currentTime },
+        codeWord = "codice",
+    )
+
+    private suspend fun document(lang: String = "it"): Long {
+        val id = store.begin(DocumentRecord(title = "Libro", format = Format.TEXT, uri = null, privateFile = null,
+            fingerprint = "f-$lang", lang = lang))
+        Books.two.sections.forEachIndexed { i, blocks -> store.writeSection(id, i, "Capitolo ${i + 1}", blocks) }
+        store.finish(id, ImportStatus.Ready)
+        return id
+    }
+
+    @Test fun play_speaksAndShowsTheSentence() = runTest(UnconfinedTestDispatcher()) {
+        val session = session()
+        val id = document()
+        session.play(id)
+        engine.requests.first().let { assertThat(it.text).isEqualTo("A1.") }
+        val ui = session.state.value
+        assertThat(ui.title).isEqualTo("Libro")
+        assertThat(ui.chapter).isEqualTo("Capitolo 1")
+        assertThat(ui.detail).isEqualTo("A1.")
+        assertThat(ui.status).isEqualTo(Status.Playing)
+        assertThat(hooks.reading).isTrue()
+        assertThat(flag.docId).isEqualTo(id)
+    }
+
+    @Test fun boostChip_togglesRate() = runTest(UnconfinedTestDispatcher()) {
+        val session = session()
+        session.play(document())
+        assertThat(session.state.value.rate).isEqualTo(1.2f)
+        session.toggleBoost()
+        assertThat(session.state.value.boostOn).isTrue()
+        assertThat(session.state.value.rate).isEqualTo(3f)
+        val boosted = engine.requests.filter { it.rate == 3f }
+        assertThat(boosted.map { it.text }).containsExactly("A1.", "A2.").inOrder()
+        assertThat(savedBoost).isTrue()
+    }
+
+    @Test fun noVoiceForLanguage_isFailedWithSettingsAction() = runTest(UnconfinedTestDispatcher()) {
+        val session = session()
+        session.play(document(lang = "ja"))
+        assertThat(session.state.value.status).isEqualTo(Status.Failed(FailReason.NO_VOICE))
+        assertThat(session.state.value.action).isEqualTo(UiAction.VOICE_SETTINGS)
+        assertThat(engine.requests).isEmpty()
+    }
+
+    @Test fun userPause_releasesFocusAndMarker() = runTest(UnconfinedTestDispatcher()) {
+        val session = session()
+        session.play(document())
+        session.pause()
+        assertThat(session.state.value.status).isEqualTo(Status.Paused(PauseReason.USER))
+        assertThat(hooks.reading).isFalse()
+        assertThat(hooks.focus).isFalse()
+        assertThat(flag.docId).isNull()
+    }
+
+    @Test fun call_keepsFocusToResumeAfter() = runTest(UnconfinedTestDispatcher()) {
+        val session = session()
+        session.play(document())
+        session.focusChanged(FocusChange.CALL)
+        assertThat(session.state.value.status).isEqualTo(Status.Paused(PauseReason.CALL))
+        assertThat(hooks.focus).isTrue()
+        session.focusChanged(FocusChange.GAIN)
+        assertThat(session.state.value.status).isEqualTo(Status.Playing)
+    }
+
+    @Test fun tapWhilePaused_movesTheResumePoint() = runTest(UnconfinedTestDispatcher()) {
+        val session = session()
+        session.play(document())
+        session.pause()
+        val before = engine.requests.size
+        session.tap(Place(1, 0, 0))
+        assertThat(engine.requests.size).isEqualTo(before)
+        assertThat(session.state.value.place).isEqualTo(Place(1, 0, 0))
+        assertThat(session.state.value.chapter).isEqualTo("Capitolo 2")
+    }
+
+    @Test fun silentEngine_failsWithTheAlarm() = runTest(UnconfinedTestDispatcher()) {
+        val session = session()
+        session.play(document())
+        testScheduler.advanceTimeBy(120_000)
+        assertThat(session.state.value.status).isEqualTo(Status.Failed(FailReason.ENGINE_SILENT))
+        assertThat(hooks.alarms).isEqualTo(1)
+        assertThat(hooks.reading).isFalse()
+    }
+}

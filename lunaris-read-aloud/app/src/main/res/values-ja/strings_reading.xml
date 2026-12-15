@@ -1,0 +1,20 @@
+<resources>
+    <string name="state_idle">読み上げの準備ができました</string>
+    <string name="state_waiting">テキストを準備しています…</string>
+    <string name="state_starting">音声を起動しています…</string>
+    <string name="state_playing">読み上げ中</string>
+    <string name="state_recovering">音声を再起動しています…</string>
+    <string name="state_finished">文書の終わり</string>
+    <string name="state_paused">一時停止中</string>
+    <string name="state_paused_call">通話のため一時停止中</string>
+    <string name="state_paused_other_audio">一時停止中：別のアプリが音声を再生しています</string>
+    <string name="state_paused_headphones">一時停止中：ヘッドホンが外れました</string>
+    <string name="state_paused_timer">スリープタイマーで一時停止中</string>
+    <string name="state_paused_chapter_end">章の終わり</string>
+    <string name="state_failed_engine">音声が応答しなくなりました</string>
+    <string name="state_failed_no_text">この文書には読み上げるテキストがありません</string>
+    <string name="state_failed_no_voice">この言語の音声がインストールされていません</string>
+    <string name="action_boost">ブースト</string>
+    <string name="action_stop">停止</string>
+    <string name="spoken_code">コード</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="state_idle">Pronto per la lettura</string>
+    <string name="state_waiting">Preparo il testo…</string>
+    <string name="state_starting">Avvio la voce…</string>
+    <string name="state_playing">In lettura</string>
+    <string name="state_recovering">Riavvio della voce…</string>
+    <string name="state_finished">Fine del documento</string>
+    <string name="state_paused">In pausa</string>
+    <string name="state_paused_call">In pausa per la chiamata</string>
+    <string name="state_paused_other_audio">In pausa: un\'altra app usa l\'audio</string>
+    <string name="state_paused_headphones">In pausa: cuffie scollegate</string>
+    <string name="state_paused_timer">In pausa per il timer</string>
+    <string name="state_paused_chapter_end">Fine del capitolo</string>
+    <string name="state_failed_engine">La voce non risponde più</string>
+    <string name="state_failed_no_text">Questo documento non ha testo da leggere</string>
+    <string name="state_failed_no_voice">Nessuna voce installata per questa lingua</string>
+    <string name="action_boost">Boost</string>
+    <string name="action_stop">Stop</string>
+    <string name="spoken_code">codice</string>
+</resources>

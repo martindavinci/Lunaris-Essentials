@@ -14,8 +14,16 @@ class NoticesTest {
     }
 
     @Test fun namesTheDirectDependencies() {
-        listOf("Compose", "datastore", "Dagger and Hilt", "Kotlin standard library", "kotlinx.coroutines")
+        listOf(
+            "Compose", "datastore", "Dagger and Hilt", "Kotlin standard library", "kotlinx.coroutines", "Room",
+            "sqlite", "Media3", "Guava", "commonmark-java",
+        )
             .forEach { assertThat(notices).contains(it) }
+    }
+
+    @Test fun includesTheBsdLicenseOfCommonmark() {
+        assertThat(notices).contains("BSD-2-Clause: commonmark-java")
+        assertThat(notices).contains("Copyright (c) 2015, Atlassian Pty Ltd")
     }
 
     @Test fun includesTheApacheLicense() {

@@ -1,0 +1,20 @@
+<resources>
+    <string name="state_idle">Klaar om voor te lezen</string>
+    <string name="state_waiting">Tekst wordt voorbereid…</string>
+    <string name="state_starting">Stem wordt gestart…</string>
+    <string name="state_playing">Wordt voorgelezen</string>
+    <string name="state_recovering">Stem wordt opnieuw gestart…</string>
+    <string name="state_finished">Einde van het document</string>
+    <string name="state_paused">Gepauzeerd</string>
+    <string name="state_paused_call">Gepauzeerd voor een gesprek</string>
+    <string name="state_paused_other_audio">Gepauzeerd: een andere app speelt geluid af</string>
+    <string name="state_paused_headphones">Gepauzeerd: koptelefoon losgekoppeld</string>
+    <string name="state_paused_timer">Gepauzeerd door de timer</string>
+    <string name="state_paused_chapter_end">Einde van het hoofdstuk</string>
+    <string name="state_failed_engine">De stem reageert niet meer</string>
+    <string name="state_failed_no_text">Dit document heeft geen tekst om voor te lezen</string>
+    <string name="state_failed_no_voice">Geen stem geïnstalleerd voor deze taal</string>
+    <string name="action_boost">Boost</string>
+    <string name="action_stop">Stoppen</string>
+    <string name="spoken_code">code</string>
+</resources>

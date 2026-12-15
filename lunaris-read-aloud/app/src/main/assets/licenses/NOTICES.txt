@@ -13,21 +13,26 @@ Apache License 2.0 (full text below)
 - AndroidX libraries and Jetpack Compose: activity, annotation, arch-core,
   autofill, collection, compose (animation, foundation, material-icons,
   material-ripple, material3, runtime, ui), concurrent-futures, core,
-  customview, datastore, emoji2, fragment, graphics-path, hilt-navigation,
-  interpolator, lifecycle, loader, navigation, profileinstaller, savedstate,
-  startup, tracing, versionedparcelable, viewpager - Copyright The Android Open
-  Source Project
+  customview, datastore, emoji2, exifinterface, fragment, graphics-path,
+  hilt-navigation, interpolator, lifecycle, loader, media, navigation,
+  profileinstaller, Room, savedstate, sqlite, startup, tracing,
+  versionedparcelable, viewpager - Copyright The Android Open Source Project
+- AndroidX Media3: common, container, database, datasource, decoder,
+  exoplayer, extractor, session - Copyright The Android Open Source Project
 - Dagger and Hilt - Copyright The Dagger Authors
 - Kotlin standard library - Copyright JetBrains s.r.o. and Kotlin Programming
   Language contributors
 - kotlinx.coroutines, kotlinx.serialization - Copyright JetBrains s.r.o. and
   contributors
 - JetBrains Java annotations - Copyright JetBrains s.r.o.
-- Guava listenablefuture - Copyright The Guava Authors
+- Guava, failureaccess, listenablefuture - Copyright The Guava Authors
 - JSR 305 annotations (com.google.code.findbugs)
 - javax.inject, Jakarta Dependency Injection - Copyright The JSR-330 Expert Group
 - JSpecify annotations - Copyright The JSpecify Authors
 - Okio - Copyright Square, Inc.
+
+BSD license (text below)
+- commonmark-java (BSD-2-Clause) - Copyright Atlassian Pty Ltd
 
 ==============================================================================
 Apache License 2.0
@@ -210,3 +215,30 @@ Apache License 2.0
 
    END OF TERMS AND CONDITIONS
 
+==============================================================================
+BSD-2-Clause: commonmark-java
+==============================================================================
+
+Copyright (c) 2015, Atlassian Pty Ltd
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

@@ -50,6 +50,12 @@ class Navigator(private val book: Book, private val codeWord: String) {
         return if (start < i) units[start] else units.getOrNull(i - 1)?.let { units[startOf(indexOf.getValue(it), step)] }
     }
 
+    /** How far [place] is into the document, from 0 to 1. */
+    fun progress(place: Place): Float {
+        val i = indexOf[nearest(place)] ?: return 0f
+        return if (units.size <= 1) 0f else i.toFloat() / (units.size - 1)
+    }
+
     fun isLastOfSection(place: Place): Boolean {
         val i = indexOf[place] ?: return false
         return units.getOrNull(i + 1)?.section != place.section
@@ -76,4 +82,12 @@ class Navigator(private val book: Book, private val codeWord: String) {
     private fun compare(a: Place, b: Place) = compareValuesBy(a, b, Place::section, Place::block, Place::sentence)
 
     private fun StoredBlock.isShownOnly() = kind == BlockKind.CODE || kind == BlockKind.FORMULA
+}
+
+/** One navigator per book, kept while the book is the same object. */
+class NavigatorCache(private val codeWord: String) {
+    private var last: Pair<Book, Navigator>? = null
+
+    fun of(book: Book): Navigator =
+        last?.takeIf { it.first === book }?.second ?: Navigator(book, codeWord).also { last = book to it }
 }
