@@ -6,6 +6,7 @@ import io.github.martindavinci.lunaris.readaloud.store.Format
 import io.github.martindavinci.lunaris.readaloud.store.ImportStatus
 import io.github.martindavinci.lunaris.readaloud.store.SentenceStore
 import io.github.martindavinci.lunaris.readaloud.store.StoredBlock
+import io.github.martindavinci.lunaris.readaloud.text.LanguageGuess
 import io.github.martindavinci.lunaris.readaloud.text.LongParagraphs
 import io.github.martindavinci.lunaris.readaloud.text.SentenceSplitter
 import io.github.martindavinci.lunaris.readaloud.text.TextCleaner
@@ -52,11 +53,12 @@ class TextImporter(
         } else {
             RawDocument(null, listOf(RawSection(null, PlainParagraphs.of(text).map { RawBlock(BlockKind.PARAGRAPH, 0, it) })))
         }
+        val lang = raw.lang ?: LanguageGuess.of(text)
         val id = store.begin(DocumentRecord(title = title, format = format, uri = uri, privateFile = privateFile,
-            fingerprint = fingerprint, lang = raw.lang))
+            fingerprint = fingerprint, lang = lang))
         var spoken = 0
         raw.sections.forEachIndexed { index, section ->
-            val blocks = section.blocks.flatMap { toStored(it, raw.lang) }
+            val blocks = section.blocks.flatMap { toStored(it, lang) }
             spoken += blocks.sumOf { it.sentences.size }
             store.writeSection(id, index, section.title, blocks)
         }

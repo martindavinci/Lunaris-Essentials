@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.martindavinci.lunaris.readaloud.R
+import io.github.martindavinci.lunaris.readaloud.ui.library.LanguageQuestion
 import io.github.martindavinci.lunaris.readaloud.ui.library.rateLabel
 import io.github.martindavinci.lunaris.readaloud.ui.theme.LunarisReadAloudTheme
 import java.text.NumberFormat
@@ -27,6 +28,9 @@ private const val PREVIEW_LINES = 4
 @Composable
 fun IncomingDialogs(state: IncomingUiState, onAction: (IncomingAction) -> Unit) {
     state.offer?.let { OfferDialog(it, onAction) }
+    if (state.languageFor != null) {
+        LanguageQuestion(onChoose = { onAction(IncomingAction.SetLanguage(it)) }, onDismiss = { onAction(IncomingAction.CancelLanguage) })
+    }
     state.notice?.let { notice ->
         AlertDialog(
             onDismissRequest = { onAction(IncomingAction.Dismiss) },

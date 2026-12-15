@@ -10,6 +10,7 @@ import io.github.martindavinci.lunaris.readaloud.importer.PasteTitle
 import io.github.martindavinci.lunaris.readaloud.importer.TextImporter
 import io.github.martindavinci.lunaris.readaloud.player.ReadingMachine
 import io.github.martindavinci.lunaris.readaloud.service.ReadingControls
+import io.github.martindavinci.lunaris.readaloud.store.SentenceStore
 import javax.inject.Inject
 import javax.inject.Named
 import kotlin.math.roundToInt
@@ -39,7 +40,8 @@ data class Offer(
 
 enum class IncomingNotice { ONLY_LINK, EMPTY_CLIPBOARD, UNSUPPORTED, TOO_BIG, UNREADABLE }
 
-data class IncomingUiState(val offer: Offer? = null, val notice: IncomingNotice? = null)
+/** [languageFor]: a text just received whose language could not be told; it is read once the person says it. */
+data class IncomingUiState(val offer: Offer? = null, val notice: IncomingNotice? = null, val languageFor: Long? = null)
 
 sealed interface IncomingAction {
     data object Paste : IncomingAction
@@ -47,12 +49,15 @@ sealed interface IncomingAction {
     data object Add : IncomingAction
     data object Cancel : IncomingAction
     data object Dismiss : IncomingAction
+    data class SetLanguage(val lang: String) : IncomingAction
+    data object CancelLanguage : IncomingAction
 }
 
 /** Everything that brings text in: shares, "open with", the paste button and the file picker. */
 @HiltViewModel
 class IncomingViewModel @Inject constructor(
     private val importer: TextImporter,
+    private val store: SentenceStore,
     private val controls: ReadingControls,
     private val sources: IncomingSources,
     @param:Named(UNTITLED) private val untitled: String,
@@ -77,10 +82,7 @@ class IncomingViewModel @Inject constructor(
     fun openFile(uri: String, mime: String?) {
         viewModelScope.launch {
             when (val outcome = sources.open(uri, mime)) {
-                is OpenOutcome.Opened -> {
-                    controls.play(outcome.docId, null)
-                    _openReader.tryEmit(Unit)
-                }
+                is OpenOutcome.Opened -> readOrAsk(outcome.docId)
                 OpenOutcome.Unsupported -> notice(IncomingNotice.UNSUPPORTED)
                 OpenOutcome.TooBig -> notice(IncomingNotice.TOO_BIG)
                 OpenOutcome.Unreadable -> notice(IncomingNotice.UNREADABLE)
@@ -99,6 +101,14 @@ class IncomingViewModel @Inject constructor(
                 _state.value = _state.value.copy(offer = null)
             }
             IncomingAction.Dismiss -> _state.value = _state.value.copy(notice = null)
+            is IncomingAction.SetLanguage -> _state.value.languageFor?.let { id ->
+                _state.value = _state.value.copy(languageFor = null)
+                viewModelScope.launch {
+                    store.setLanguage(id, action.lang)
+                    read(id)
+                }
+            }
+            IncomingAction.CancelLanguage -> _state.value = _state.value.copy(languageFor = null)
         }
     }
 
@@ -126,11 +136,22 @@ class IncomingViewModel @Inject constructor(
         _state.value = _state.value.copy(offer = null)
         viewModelScope.launch {
             val id = importer.paste(text, untitled)
-            if (play) {
-                controls.play(id, null)
-                _openReader.tryEmit(Unit)
-            }
+            if (play) readOrAsk(id)
         }
+    }
+
+    /** Never the phone's language in silence: a text whose language is unknown asks first. */
+    private suspend fun readOrAsk(id: Long) {
+        if (store.document(id)?.lang == null) {
+            _state.value = _state.value.copy(languageFor = id)
+            return
+        }
+        read(id)
+    }
+
+    private suspend fun read(id: Long) {
+        controls.play(id, null)
+        _openReader.tryEmit(Unit)
     }
 
     private fun notice(notice: IncomingNotice) {

@@ -30,7 +30,7 @@ class IncomingVmTest {
     private val store = SentenceStore(FakeDocumentDao()) { 1L }
     private val controls = FakeControls()
     private val owners = ViewModelStore()
-    private var clipboard: String? = "Dagli appunti. Seconda frase."
+    private var clipboard: String? = "Dagli appunti: questa è la seconda frase che il telefono deve leggere."
     private var clipboardReads = 0
     private val opened = mutableListOf<String>()
 
@@ -50,7 +50,7 @@ class IncomingVmTest {
                 return OpenOutcome.Unsupported
             }
         }
-        return IncomingViewModel(importer, controls, sources, untitled = "Senza titolo").also { owners.put("vm", it) }
+        return IncomingViewModel(importer, store, controls, sources, untitled = "Senza titolo").also { owners.put("vm", it) }
     }
 
     private fun shared(text: String) = IncomingText.Request(action = "android.intent.action.SEND", mime = "text/plain", text = text)
@@ -72,16 +72,27 @@ class IncomingVmTest {
     @Test fun readNow_importsAndPlays() = runBlocking<Unit> {
         controls.reading("La casa sul faro")
         val vm = vm()
-        vm.receive(shared("Una frase."))
+        vm.receive(shared("Questa è una frase che il lettore deve leggere per la prova."))
         vm.onAction(IncomingAction.ReadNow)
         assertThat(controls.played).hasSize(1)
     }
 
     @Test fun notReading_playsAtOnce() {
         val vm = vm()
-        vm.receive(shared("Una frase."))
+        vm.receive(shared("Questa è una frase che il lettore deve leggere per la prova."))
         assertThat(vm.state.value.offer).isNull()
         assertThat(controls.played).hasSize(1)
+    }
+
+    @Test fun unknownLanguage_asksBeforeReading() = runBlocking<Unit> {
+        val vm = vm()
+        vm.receive(shared("Ok."))
+        val id = vm.state.value.languageFor!!
+        assertThat(controls.played).isEmpty()
+        vm.onAction(IncomingAction.SetLanguage("en"))
+        assertThat(store.document(id)!!.lang).isEqualTo("en")
+        assertThat(controls.played).containsExactly(id)
+        assertThat(vm.state.value.languageFor).isNull()
     }
 
     @Test fun onlyLink_showsNoInternetMessage() {

@@ -44,6 +44,11 @@ class TextImporterTest {
         assertThat(store.document(id)!!.format).isEqualTo(Format.PASTED)
     }
 
+    @Test fun paste_guessesItsLanguage() = runBlocking<Unit> {
+        val id = importer.paste("La nave arrivò all'alba, quando il porto era ancora coperto dalla nebbia e i pescatori non erano rientrati.", "x")
+        assertThat(store.document(id)!!.lang).isEqualTo("it")
+    }
+
     @Test fun pastedMarkdown_isReadAsMarkdown() = runBlocking<Unit> {
         val id = importer.paste("# Uno\n\nTesto.\n\n```\nval x = 1\n```", "Senza titolo")
         assertThat(store.blocks(id, 0).map { it.kind }).containsExactly(BlockKind.HEADING, BlockKind.PARAGRAPH, BlockKind.CODE).inOrder()
