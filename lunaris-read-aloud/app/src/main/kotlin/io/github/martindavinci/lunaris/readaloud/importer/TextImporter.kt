@@ -5,11 +5,8 @@ import io.github.martindavinci.lunaris.readaloud.store.DocumentRecord
 import io.github.martindavinci.lunaris.readaloud.store.Format
 import io.github.martindavinci.lunaris.readaloud.store.ImportStatus
 import io.github.martindavinci.lunaris.readaloud.store.SentenceStore
-import io.github.martindavinci.lunaris.readaloud.store.StoredBlock
 import io.github.martindavinci.lunaris.readaloud.text.LanguageGuess
-import io.github.martindavinci.lunaris.readaloud.text.LongParagraphs
 import io.github.martindavinci.lunaris.readaloud.text.SentenceSplitter
-import io.github.martindavinci.lunaris.readaloud.text.TextCleaner
 import java.io.File
 import java.security.MessageDigest
 
@@ -22,6 +19,7 @@ class TextImporter(
     private val splitter: SentenceSplitter,
     private val pastedDir: File,
 ) {
+    private val blocks = StoredBlocks(splitter)
 
     suspend fun paste(text: String, untitled: String): Long {
         val fingerprint = sha256(text)
@@ -58,22 +56,12 @@ class TextImporter(
             fingerprint = fingerprint, lang = lang))
         var spoken = 0
         raw.sections.forEachIndexed { index, section ->
-            val blocks = section.blocks.flatMap { toStored(it, lang) }
+            val blocks = section.blocks.flatMap { blocks.of(it, lang, anchor = "", cutLong = true) }
             spoken += blocks.sumOf { it.sentences.size }
             store.writeSection(id, index, section.title, blocks)
         }
         store.finish(id, if (spoken > 0) ImportStatus.Ready else ImportStatus.Failed(NO_TEXT))
         return id
-    }
-
-    private fun toStored(block: RawBlock, lang: String?): List<StoredBlock> {
-        if (block.kind == BlockKind.CODE || block.kind == BlockKind.FORMULA) {
-            return listOf(StoredBlock(block.kind, block.level, block.text, emptyList(), anchor = ""))
-        }
-        return LongParagraphs.cut(block.text).map(TextCleaner::clean).filter { it.isNotEmpty() }.map { piece ->
-            val sentences = splitter.split(piece, lang).filter { range -> piece.substring(range).any(Char::isLetterOrDigit) }
-            StoredBlock(block.kind, block.level, piece, sentences, anchor = "")
-        }.filter { it.sentences.isNotEmpty() }
     }
 
     companion object {

@@ -29,6 +29,8 @@
     <string name="incoming_unsupported">Dit soort bestand kan nog niet worden gelezen</string>
     <string name="incoming_too_big">Het bestand is te groot</string>
     <string name="incoming_unreadable">Het bestand kan niet worden gelezen</string>
+    <string name="incoming_protected">Dit boek is beveiligd (DRM) en kan niet worden voorgelezen</string>
+    <string name="incoming_damaged">Het boek is beschadigd of bevat geen tekst om voor te lezen</string>
     <string name="process_text_label">Voorlezen</string>
     <string name="settings_section_reading">Voorlezen</string>
     <string name="settings_speed">Snelheid</string>

@@ -139,6 +139,15 @@ class ReadingSession(
         }
     }
 
+    /** An import stored more of [docId]: if it is the one loaded, the reading goes on into it. */
+    suspend fun textArrived(docId: Long) = lock.withLock {
+        if (doc?.id != docId) return@withLock
+        val record = store.document(docId) ?: return@withLock
+        sections = store.sections(docId)
+        val book = Book(sections.map { store.blocks(docId, it.index) }, complete = record.status !is ImportStatus.Importing)
+        dispatch(ReadingEvent.TextArrived(book))
+    }
+
     private suspend fun load(docId: Long): Unit? {
         if (reading?.isActive == true) dispatch(ReadingEvent.Pause(PauseReason.USER))
         closeSource()

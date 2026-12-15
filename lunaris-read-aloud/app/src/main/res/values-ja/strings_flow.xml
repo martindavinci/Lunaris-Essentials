@@ -29,6 +29,8 @@
     <string name="incoming_unsupported">この種類のファイルはまだ読めません</string>
     <string name="incoming_too_big">ファイルが大きすぎます</string>
     <string name="incoming_unreadable">ファイルを読み込めません</string>
+    <string name="incoming_protected">この本は保護（DRM）されているため、読み上げできません</string>
+    <string name="incoming_damaged">本が破損しているか、読み上げる文章がありません</string>
     <string name="process_text_label">読み上げ</string>
     <string name="settings_section_reading">読み上げ</string>
     <string name="settings_speed">速度</string>

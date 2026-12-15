@@ -77,6 +77,16 @@ class ReaderVmTest {
         assertThat(controls.tapped).containsExactly(Place(1, 0, 1))
     }
 
+    @Test fun chapterStoredLater_appears() = runBlocking<Unit> {
+        val id = open(Books.two.sections[0])
+        controls.state.value = SessionUi(docId = id, title = "Libro", status = Status.WaitingForText, place = Place(0, 1, 0), sections = 1)
+        val vm = vm()
+        assertThat(vm.state.value.items.map { it.section }.distinct()).containsExactly(0)
+        store.writeSection(id, 1, "Capitolo 2", Books.two.sections[1])
+        controls.state.value = controls.state.value.copy(sections = 2)
+        assertThat(vm.state.value.items.map { it.section }.distinct()).containsExactly(0, 1).inOrder()
+    }
+
     @Test fun codeBlock_isVisible() {
         val id = open(listOf(Books.block("Prima."), Books.block("val x = 1", BlockKind.CODE)))
         showing(id, Place(0, 0, 0))

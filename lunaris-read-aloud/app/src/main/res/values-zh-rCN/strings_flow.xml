@@ -29,6 +29,8 @@
     <string name="incoming_unsupported">暂时无法读取这种文件</string>
     <string name="incoming_too_big">文件太大</string>
     <string name="incoming_unreadable">无法读取该文件</string>
+    <string name="incoming_protected">这本书受 DRM 保护，无法朗读</string>
+    <string name="incoming_damaged">这本书已损坏，或没有可朗读的文字</string>
     <string name="process_text_label">朗读</string>
     <string name="settings_section_reading">朗读</string>
     <string name="settings_speed">速度</string>

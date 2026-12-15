@@ -5,6 +5,11 @@ Source code: https://github.com/martindavinci/lunaris-essentials
 The app includes the third-party software listed below. Each part keeps its own
 copyright and license; the full license texts follow the list.
 
+The text extraction for books (assets/ingest/speech: extract.js, sentences.js,
+hostname.js, lang.js, lang-profiles.js) comes from MochiReader, also copyright
+2026 Martin DaVinci and licensed under the GNU General Public License, version 3
+or later.
+
 ==============================================================================
 Components
 ==============================================================================

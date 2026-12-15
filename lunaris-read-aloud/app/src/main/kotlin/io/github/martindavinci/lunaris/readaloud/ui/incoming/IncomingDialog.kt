@@ -74,6 +74,8 @@ private fun noticeText(notice: IncomingNotice): Int = when (notice) {
     IncomingNotice.UNSUPPORTED -> R.string.incoming_unsupported
     IncomingNotice.TOO_BIG -> R.string.incoming_too_big
     IncomingNotice.UNREADABLE -> R.string.incoming_unreadable
+    IncomingNotice.PROTECTED -> R.string.incoming_protected
+    IncomingNotice.DAMAGED -> R.string.incoming_damaged
 }
 
 @Preview

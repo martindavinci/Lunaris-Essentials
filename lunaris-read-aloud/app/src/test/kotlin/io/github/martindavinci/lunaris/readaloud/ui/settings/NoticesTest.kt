@@ -31,6 +31,11 @@ class NoticesTest {
         assertThat(notices).contains("SIL OPEN FONT LICENSE Version 1.1")
     }
 
+    @Test fun namesTheBookTextExtraction() {
+        assertThat(notices).contains("MochiReader")
+        assertThat(notices).contains("assets/ingest/speech")
+    }
+
     @Test fun includesTheApacheLicense() {
         assertThat(notices).contains("Apache License\n                           Version 2.0")
         assertThat(notices).contains("END OF TERMS AND CONDITIONS")

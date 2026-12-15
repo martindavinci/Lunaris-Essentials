@@ -71,7 +71,8 @@ class ReaderViewModel @Inject constructor(
 ) : ViewModel() {
     private val sleep = MutableStateFlow(SleepChoice.OFF)
     private val settings = settingsStore.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
-    private val items = controls.state.map { it.docId }.distinctUntilChanged().map { id -> id?.let { load(it) }.orEmpty() }
+    private val items = controls.state.map { it.docId to it.sections }.distinctUntilChanged()
+        .map { (id, _) -> id?.let { load(it) }.orEmpty() }
 
     val state: StateFlow<ReaderUiState> = combine(controls.state, items, settings, sleep) { session, items, settings, sleep ->
         ReaderState.of(session, items, settings, sleep)

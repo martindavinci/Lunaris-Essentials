@@ -29,6 +29,8 @@
     <string name="incoming_unsupported">This kind of file cannot be read yet</string>
     <string name="incoming_too_big">The file is too big</string>
     <string name="incoming_unreadable">The file cannot be read</string>
+    <string name="incoming_protected">This book is protected (DRM) and cannot be read aloud</string>
+    <string name="incoming_damaged">The book is damaged, or has no text to read</string>
     <string name="process_text_label">Read aloud</string>
     <string name="settings_section_reading">Reading</string>
     <string name="settings_speed">Speed</string>

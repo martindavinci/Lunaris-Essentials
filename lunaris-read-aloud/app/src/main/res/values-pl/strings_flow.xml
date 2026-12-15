@@ -29,6 +29,8 @@
     <string name="incoming_unsupported">Tego rodzaju pliku nie można jeszcze odczytać</string>
     <string name="incoming_too_big">Plik jest za duży</string>
     <string name="incoming_unreadable">Nie można odczytać pliku</string>
+    <string name="incoming_protected">Ta książka jest zabezpieczona (DRM) i nie można jej odczytać na głos</string>
+    <string name="incoming_damaged">Książka jest uszkodzona lub nie zawiera tekstu do przeczytania</string>
     <string name="process_text_label">Czytaj na głos</string>
     <string name="settings_section_reading">Czytanie</string>
     <string name="settings_speed">Prędkość</string>

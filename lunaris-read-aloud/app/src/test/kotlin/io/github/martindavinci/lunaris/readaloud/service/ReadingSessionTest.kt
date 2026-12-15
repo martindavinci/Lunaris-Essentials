@@ -88,6 +88,22 @@ class ReadingSessionTest {
         assertThat(flag.docId).isEqualTo(id)
     }
 
+    @Test fun bookStillImporting_waits_thenGoesOnWhenTextArrives() = runTest(UnconfinedTestDispatcher()) {
+        engine.finish = true
+        val id = store.begin(DocumentRecord(title = "Libro", format = Format.EPUB, uri = null, privateFile = null, fingerprint = "e", lang = "it"))
+        store.writeSection(id, 0, "Capitolo 1", Books.two.sections[0])
+        val session = session()
+        session.play(id, null)
+        assertThat(session.state.value.status).isEqualTo(Status.WaitingForText)
+
+        store.writeSection(id, 1, "Capitolo 2", Books.two.sections[1])
+        store.finish(id, ImportStatus.Ready)
+        session.textArrived(id)
+        assertThat(session.state.value.sections).isEqualTo(2)
+        assertThat(engine.requests.map { it.text }).containsAtLeast("A3.", "B1.", "B2.").inOrder()
+        assertThat(session.state.value.status).isEqualTo(Status.Finished)
+    }
+
     @Test fun chosenVoice_readsTheLanguage() = runTest(UnconfinedTestDispatcher()) {
         settings.value = settings.value.copy(voices = mapOf("it" to Voices.itLocal.name))
         val session = session()

@@ -38,7 +38,7 @@ data class Offer(
     val preview: String,
 )
 
-enum class IncomingNotice { ONLY_LINK, EMPTY_CLIPBOARD, UNSUPPORTED, TOO_BIG, UNREADABLE }
+enum class IncomingNotice { ONLY_LINK, EMPTY_CLIPBOARD, UNSUPPORTED, TOO_BIG, UNREADABLE, PROTECTED, DAMAGED }
 
 /** [languageFor]: a text just received whose language could not be told; it is read once the person says it. */
 data class IncomingUiState(val offer: Offer? = null, val notice: IncomingNotice? = null, val languageFor: Long? = null)
@@ -86,6 +86,8 @@ class IncomingViewModel @Inject constructor(
                 OpenOutcome.Unsupported -> notice(IncomingNotice.UNSUPPORTED)
                 OpenOutcome.TooBig -> notice(IncomingNotice.TOO_BIG)
                 OpenOutcome.Unreadable -> notice(IncomingNotice.UNREADABLE)
+                OpenOutcome.Protected -> notice(IncomingNotice.PROTECTED)
+                OpenOutcome.Damaged -> notice(IncomingNotice.DAMAGED)
             }
         }
     }

@@ -30,6 +30,8 @@ data class SessionUi(
     val onFallbackVoice: Boolean = false,
     /** The person stopped the reading: the notification and the service go away. */
     val stopped: Boolean = false,
+    /** Chapters stored so far: it grows while a book is still being imported. */
+    val sections: Int = 0,
 ) {
     val reading: Boolean get() = action == UiAction.PAUSE
 }
@@ -42,7 +44,7 @@ object SessionText {
             status = state.status, stateTitle = title(state.status),
             detail = if (nav.isEmpty) "" else nav.text(nav.nearest(place)), action = action(state.status),
             progress = nav.progress(place), boostOn = state.boostOn, rate = state.rate, place = place,
-            onFallbackVoice = state.onFallbackVoice, stopped = stopped,
+            onFallbackVoice = state.onFallbackVoice, stopped = stopped, sections = sections.size,
         )
     }
 

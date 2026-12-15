@@ -29,6 +29,8 @@
     <string name="incoming_unsupported">이 유형의 파일은 아직 읽을 수 없습니다</string>
     <string name="incoming_too_big">파일이 너무 큽니다</string>
     <string name="incoming_unreadable">파일을 읽을 수 없습니다</string>
+    <string name="incoming_protected">이 책은 보호(DRM)되어 있어 소리 내어 읽을 수 없습니다</string>
+    <string name="incoming_damaged">책이 손상되었거나 읽을 텍스트가 없습니다</string>
     <string name="process_text_label">소리 내어 읽기</string>
     <string name="settings_section_reading">읽기</string>
     <string name="settings_speed">속도</string>
