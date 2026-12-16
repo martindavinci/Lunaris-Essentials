@@ -18,6 +18,7 @@
     <string name="timer_minutes">%1$d 分</string>
     <string name="timer_chapter_end">章の終わり</string>
     <string name="player_stop">読み上げを終了</string>
+    <string name="player_open">プレーヤーを開く</string>
     <plurals name="reader_minutes">
         <item quantity="other">%1$d 分</item>
     </plurals>

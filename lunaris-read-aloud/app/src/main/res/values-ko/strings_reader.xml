@@ -18,6 +18,7 @@
     <string name="timer_minutes">%1$d분</string>
     <string name="timer_chapter_end">장 끝</string>
     <string name="player_stop">읽기 중지</string>
+    <string name="player_open">플레이어 열기</string>
     <plurals name="reader_minutes">
         <item quantity="other">%1$d분</item>
     </plurals>

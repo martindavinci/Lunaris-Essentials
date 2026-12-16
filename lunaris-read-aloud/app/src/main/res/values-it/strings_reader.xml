@@ -18,6 +18,7 @@
     <string name="timer_minutes">%1$d min</string>
     <string name="timer_chapter_end">Fine capitolo</string>
     <string name="player_stop">Interrompi la lettura</string>
+    <string name="player_open">Apri il lettore</string>
     <plurals name="reader_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="many">%1$d min</item>

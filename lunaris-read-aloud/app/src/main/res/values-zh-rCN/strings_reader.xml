@@ -18,6 +18,7 @@
     <string name="timer_minutes">%1$d 分钟</string>
     <string name="timer_chapter_end">本章结束</string>
     <string name="player_stop">停止朗读</string>
+    <string name="player_open">打开播放器</string>
     <plurals name="reader_minutes">
         <item quantity="other">%1$d 分钟</item>
     </plurals>
