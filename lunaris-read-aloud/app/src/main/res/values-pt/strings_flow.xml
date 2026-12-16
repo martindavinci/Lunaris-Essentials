@@ -53,6 +53,8 @@
     <string name="settings_code">Código e fórmulas</string>
     <string name="settings_code_summary">A voz salta-os, ficam no ecrã</string>
     <string name="settings_chapter_end">Parar no fim do capítulo</string>
+    <string name="settings_follow">Seguir a voz em cada parágrafo</string>
+    <string name="settings_follow_summary">Depois de deslocar à mão, o texto volta à voz no parágrafo seguinte</string>
     <string name="settings_section_screen_off">Ecrã desligado</string>
     <string name="settings_battery">Limites da bateria</string>
     <string name="settings_battery_summary">Se o telemóvel parar a leitura: «Sem restrições»</string>

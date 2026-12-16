@@ -13,4 +13,5 @@ sealed interface SettingsAction {
     data class SetAudioMode(val mode: AudioMode) : SettingsAction
     data class SetAlarm(val on: Boolean) : SettingsAction
     data class SetChapterEnd(val on: Boolean) : SettingsAction
+    data class SetFollow(val on: Boolean) : SettingsAction
 }

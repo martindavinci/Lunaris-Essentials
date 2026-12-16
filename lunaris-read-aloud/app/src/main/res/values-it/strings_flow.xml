@@ -53,6 +53,8 @@
     <string name="settings_code">Codice e formule</string>
     <string name="settings_code_summary">La voce li salta, sullo schermo restano</string>
     <string name="settings_chapter_end">Fermati a fine capitolo</string>
+    <string name="settings_follow">Segui la voce a ogni paragrafo</string>
+    <string name="settings_follow_summary">Dopo uno scorrimento a mano, il testo torna alla voce al paragrafo successivo</string>
     <string name="settings_section_screen_off">Schermo spento</string>
     <string name="settings_battery">Limiti della batteria</string>
     <string name="settings_battery_summary">Se il telefono ferma la lettura: «Nessuna restrizione»</string>

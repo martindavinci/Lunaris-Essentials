@@ -53,6 +53,8 @@
     <string name="settings_code">代码和公式</string>
     <string name="settings_code_summary">语音会跳过，屏幕上仍会显示</string>
     <string name="settings_chapter_end">在章节结尾停止</string>
+    <string name="settings_follow">每段跟随朗读</string>
+    <string name="settings_follow_summary">手动滚动后，到下一段时文本回到朗读位置</string>
     <string name="settings_section_screen_off">屏幕关闭</string>
     <string name="settings_battery">电池限制</string>
     <string name="settings_battery_summary">如果手机停止朗读：“无限制”</string>

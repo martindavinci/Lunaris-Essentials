@@ -53,6 +53,8 @@
     <string name="settings_code">コードと数式</string>
     <string name="settings_code_summary">音声は読み飛ばし、画面には表示されます</string>
     <string name="settings_chapter_end">章の終わりで停止</string>
+    <string name="settings_follow">段落ごとに音声を追う</string>
+    <string name="settings_follow_summary">手でスクロールしたあと、次の段落で音声の位置に戻ります</string>
     <string name="settings_section_screen_off">画面オフ</string>
     <string name="settings_battery">バッテリーの制限</string>
     <string name="settings_battery_summary">スマホが読み上げを止める場合:「制限なし」</string>

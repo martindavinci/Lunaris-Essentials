@@ -53,6 +53,8 @@
     <string name="settings_code">코드와 수식</string>
     <string name="settings_code_summary">음성은 건너뛰고 화면에는 남습니다</string>
     <string name="settings_chapter_end">장이 끝나면 멈추기</string>
+    <string name="settings_follow">문단마다 음성 따라가기</string>
+    <string name="settings_follow_summary">직접 스크롤한 뒤 다음 문단에서 음성 위치로 돌아갑니다</string>
     <string name="settings_section_screen_off">화면 꺼짐</string>
     <string name="settings_battery">배터리 제한</string>
     <string name="settings_battery_summary">휴대전화가 읽기를 멈추면: \'제한 없음\'</string>

@@ -83,7 +83,12 @@ internal fun ReaderScreen(state: ReaderUiState, onAction: (ReaderAction) -> Unit
             }
         }
     }
-    LaunchedEffect(state.current, state.sentence, showBack) { followVoice(state, listState, follow) }
+    LaunchedEffect(state.current, state.sentence, showBack) {
+        val playing = state.session.status == Status.Playing || state.session.status is Status.Recovering
+        follow.voiceAt(state.current, playing, state.settings.followEachParagraph, listState.isScrollInProgress)
+        showBack = follow.showBack
+        followVoice(state, listState, follow)
+    }
 
     Box(Modifier.fillMaxSize().systemBarsPadding()) {
         Column(Modifier.fillMaxSize()) {

@@ -23,6 +23,7 @@ class SettingsStore @Inject constructor(private val dataStore: DataStore<Prefere
             audioMode = AudioMode.entries.firstOrNull { it.name == prefs[AUDIO_MODE] } ?: defaults.audioMode,
             alarmOnFailure = prefs[ALARM] ?: defaults.alarmOnFailure,
             stopAtChapterEnd = prefs[CHAPTER_END] ?: defaults.stopAtChapterEnd,
+            followEachParagraph = prefs[FOLLOW] ?: defaults.followEachParagraph,
             textScale = prefs[TEXT_SCALE] ?: defaults.textScale,
             voices = PairList.read(prefs[VOICES]),
             voiceMax = PairList.read(prefs[VOICE_MAX]).mapNotNull { (k, v) -> v.toFloatOrNull()?.let { k to it } }.toMap(),
@@ -42,6 +43,8 @@ class SettingsStore @Inject constructor(private val dataStore: DataStore<Prefere
     suspend fun setAlarmOnFailure(on: Boolean) = dataStore.editIfPossible { it[ALARM] = on }
 
     suspend fun setStopAtChapterEnd(on: Boolean) = dataStore.editIfPossible { it[CHAPTER_END] = on }
+
+    suspend fun setFollowEachParagraph(on: Boolean) = dataStore.editIfPossible { it[FOLLOW] = on }
 
     suspend fun setTextScale(scale: Float) = dataStore.editIfPossible { it[TEXT_SCALE] = scale }
 
@@ -64,6 +67,7 @@ class SettingsStore @Inject constructor(private val dataStore: DataStore<Prefere
         val AUDIO_MODE = stringPreferencesKey("audio_mode")
         val ALARM = booleanPreferencesKey("alarm_on_failure")
         val CHAPTER_END = booleanPreferencesKey("stop_at_chapter_end")
+        val FOLLOW = booleanPreferencesKey("follow_each_paragraph")
         val TEXT_SCALE = floatPreferencesKey("text_scale")
         val VOICES = stringPreferencesKey("voices")
         val VOICE_MAX = stringPreferencesKey("voice_max")

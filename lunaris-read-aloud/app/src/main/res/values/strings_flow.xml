@@ -53,6 +53,8 @@
     <string name="settings_code">Code and formulas</string>
     <string name="settings_code_summary">The voice skips them, they stay on screen</string>
     <string name="settings_chapter_end">Stop at the end of the chapter</string>
+    <string name="settings_follow">Follow the voice at each paragraph</string>
+    <string name="settings_follow_summary">After you scroll by hand, the text goes back to the voice at the next paragraph</string>
     <string name="settings_section_screen_off">Screen off</string>
     <string name="settings_battery">Battery limits</string>
     <string name="settings_battery_summary">If the phone stops the reading: “No restrictions”</string>

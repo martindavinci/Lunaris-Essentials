@@ -53,6 +53,8 @@
     <string name="settings_code">Kod i wzory</string>
     <string name="settings_code_summary">Głos je pomija, zostają na ekranie</string>
     <string name="settings_chapter_end">Zatrzymaj na końcu rozdziału</string>
+    <string name="settings_follow">Podążaj za głosem w każdym akapicie</string>
+    <string name="settings_follow_summary">Po ręcznym przewinięciu tekst wraca do głosu przy następnym akapicie</string>
     <string name="settings_section_screen_off">Wyłączony ekran</string>
     <string name="settings_battery">Ograniczenia baterii</string>
     <string name="settings_battery_summary">Jeśli telefon zatrzymuje czytanie: „Bez ograniczeń”</string>

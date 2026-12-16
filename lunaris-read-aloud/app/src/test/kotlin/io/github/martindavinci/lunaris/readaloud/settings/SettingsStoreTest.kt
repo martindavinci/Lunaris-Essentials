@@ -34,6 +34,7 @@ class SettingsStoreTest {
         assertThat(settings.audioMode).isEqualTo(AudioMode.PREPARED)
         assertThat(settings.alarmOnFailure).isTrue()
         assertThat(settings.stopAtChapterEnd).isFalse()
+        assertThat(settings.followEachParagraph).isTrue()
         assertThat(settings.textScale).isEqualTo(1.0f)
     }
 
@@ -51,6 +52,7 @@ class SettingsStoreTest {
         store.setAudioMode(AudioMode.DIRECT)
         store.setAlarmOnFailure(false)
         store.setStopAtChapterEnd(true)
+        store.setFollowEachParagraph(false)
         store.setTextScale(1.3f)
         assertThat(store.settings.first()).isEqualTo(
             AppSettings(
@@ -59,6 +61,7 @@ class SettingsStoreTest {
                 audioMode = AudioMode.DIRECT,
                 alarmOnFailure = false,
                 stopAtChapterEnd = true,
+                followEachParagraph = false,
                 textScale = 1.3f,
             ),
         )

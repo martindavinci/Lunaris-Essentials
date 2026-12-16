@@ -53,6 +53,8 @@
     <string name="settings_code">Code und Formeln</string>
     <string name="settings_code_summary">Die Stimme überspringt sie, auf dem Bildschirm bleiben sie</string>
     <string name="settings_chapter_end">Am Kapitelende anhalten</string>
+    <string name="settings_follow">Der Stimme bei jedem Absatz folgen</string>
+    <string name="settings_follow_summary">Nach manuellem Scrollen springt der Text beim nächsten Absatz zur Stimme zurück</string>
     <string name="settings_section_screen_off">Bildschirm aus</string>
     <string name="settings_battery">Akku-Beschränkungen</string>
     <string name="settings_battery_summary">Wenn das Telefon das Vorlesen stoppt: „Keine Einschränkungen“</string>

@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Help
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Headphones
@@ -41,7 +42,7 @@ private const val RATE_STEP = 0.1f
 /** The places outside the app that these settings link to. */
 class ReadingLinks(val openVoices: () -> Unit, val openBattery: () -> Unit)
 
-/** "Reading" and "Screen off" sections: speeds, audio mode, voices, alarm, chapter end, battery, events. */
+/** "Reading" and "Screen off" sections: speeds, audio mode, voices, chapter end, following, battery, alarm, events. */
 @Composable
 internal fun ReadingSections(state: SettingsUiState, onAction: (SettingsAction) -> Unit, links: ReadingLinks) {
     val s = state.settings
@@ -61,6 +62,12 @@ internal fun ReadingSections(state: SettingsUiState, onAction: (SettingsAction) 
         SettingsToggleRow(Icons.Filled.Stop, stringResource(R.string.settings_chapter_end), null, s.stopAtChapterEnd) {
             onAction(SettingsAction.SetChapterEnd(it))
         }
+        SettingsToggleRow(
+            Icons.Filled.ArrowDownward,
+            stringResource(R.string.settings_follow),
+            stringResource(R.string.settings_follow_summary),
+            s.followEachParagraph,
+        ) { onAction(SettingsAction.SetFollow(it)) }
     }
     SettingsSection(stringResource(R.string.settings_section_screen_off)) {
         SettingsRow(Icons.Filled.BatteryAlert, stringResource(R.string.settings_battery), stringResource(R.string.settings_battery_summary), links.openBattery)

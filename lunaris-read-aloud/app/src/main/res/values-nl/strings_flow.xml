@@ -53,6 +53,8 @@
     <string name="settings_code">Code en formules</string>
     <string name="settings_code_summary">De stem slaat ze over, op het scherm blijven ze staan</string>
     <string name="settings_chapter_end">Stoppen aan het einde van het hoofdstuk</string>
+    <string name="settings_follow">De stem volgen bij elke alinea</string>
+    <string name="settings_follow_summary">Na zelf scrollen gaat de tekst bij de volgende alinea terug naar de stem</string>
     <string name="settings_section_screen_off">Scherm uit</string>
     <string name="settings_battery">Batterijbeperkingen</string>
     <string name="settings_battery_summary">Als de telefoon het voorlezen stopt: ‘Geen beperkingen’</string>

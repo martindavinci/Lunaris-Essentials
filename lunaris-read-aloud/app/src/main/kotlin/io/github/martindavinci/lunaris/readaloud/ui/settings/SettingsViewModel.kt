@@ -33,6 +33,7 @@ class SettingsViewModel @Inject constructor(
                 is SettingsAction.SetAudioMode -> settingsStore.setAudioMode(action.mode)
                 is SettingsAction.SetAlarm -> settingsStore.setAlarmOnFailure(action.on)
                 is SettingsAction.SetChapterEnd -> settingsStore.setStopAtChapterEnd(action.on)
+                is SettingsAction.SetFollow -> settingsStore.setFollowEachParagraph(action.on)
             }
         }
     }
