@@ -39,9 +39,12 @@ import io.github.martindavinci.lunaris.readaloud.ui.reader.ReaderAction
 import io.github.martindavinci.lunaris.readaloud.ui.reader.ReaderUiState
 
 private val BarMargin = 8.dp
-private val BarShape = RoundedCornerShape(20.dp)
+private val BarRadius = 20.dp
+private val BarShape = RoundedCornerShape(BarRadius)
 private val BarPadding = 10.dp
 private val ProgressHeight = 3.dp
+private val ProgressTop = 4.dp
+private val ProgressShape = RoundedCornerShape(2.dp)
 private val HandleWidth = 36.dp
 private val HandleHeight = 4.dp
 private val HandleTop = 6.dp
@@ -113,8 +116,12 @@ internal fun chapterProgress(sentence: Int, sentences: Int): Float =
 
 @Composable
 private fun ChapterLine(progress: Float) {
-    Box(Modifier.fillMaxWidth().height(ProgressHeight).background(MaterialTheme.colorScheme.surfaceVariant)) {
-        Box(Modifier.fillMaxWidth(progress).height(ProgressHeight).background(MaterialTheme.colorScheme.primary))
+    // Kept clear of the rounded corners, where the start of the line would hide.
+    Box(
+        Modifier.padding(start = BarRadius, end = BarRadius, top = ProgressTop).fillMaxWidth().height(ProgressHeight)
+            .background(MaterialTheme.colorScheme.outlineVariant, ProgressShape),
+    ) {
+        Box(Modifier.fillMaxWidth(progress).height(ProgressHeight).background(MaterialTheme.colorScheme.primary, ProgressShape))
     }
 }
 
