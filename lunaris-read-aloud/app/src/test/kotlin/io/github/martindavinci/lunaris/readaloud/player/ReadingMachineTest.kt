@@ -141,6 +141,18 @@ class ReadingMachineTest {
         assertThat(spoken(send(ReadingEvent.Play)).first().text).isEqualTo("B2.")
     }
 
+    @Test fun tapAfterTheEnd_playStartsFromTheTap() {
+        state = state.copy(status = Status.Finished, place = Place(1, 0, 1))
+        send(ReadingEvent.Tap(Place(1, 0, 0)))
+        assertThat(state.status).isEqualTo(Status.Idle)
+        assertThat(spoken(send(ReadingEvent.Play)).first().text).isEqualTo("B1.")
+    }
+
+    @Test fun playAfterTheEnd_withoutATap_startsOver() {
+        state = state.copy(status = Status.Finished, place = Place(1, 0, 1))
+        assertThat(spoken(send(ReadingEvent.Play)).first().text).isEqualTo("A1.")
+    }
+
     @Test fun pauseInAGap_repeatsNothing() {
         startAndFinishFirst()
         send(ReadingEvent.Pause(PauseReason.USER))
