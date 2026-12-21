@@ -24,4 +24,9 @@
         <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d min</item>
     </plurals>
+    <plurals name="reader_minutes_to_end">
+        <item quantity="one">%1$d min avant la fin du chapitre</item>
+        <item quantity="many">%1$d min avant la fin du chapitre</item>
+        <item quantity="other">%1$d min avant la fin du chapitre</item>
+    </plurals>
 </resources>

@@ -22,4 +22,7 @@
     <plurals name="reader_minutes">
         <item quantity="other">%1$d 分钟</item>
     </plurals>
+    <plurals name="reader_minutes_to_end">
+        <item quantity="other">距本章结束 %1$d 分钟</item>
+    </plurals>
 </resources>

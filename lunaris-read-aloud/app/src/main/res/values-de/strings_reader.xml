@@ -23,4 +23,8 @@
         <item quantity="one">%1$d Min.</item>
         <item quantity="other">%1$d Min.</item>
     </plurals>
+    <plurals name="reader_minutes_to_end">
+        <item quantity="one">%1$d Min. bis Kapitelende</item>
+        <item quantity="other">%1$d Min. bis Kapitelende</item>
+    </plurals>
 </resources>

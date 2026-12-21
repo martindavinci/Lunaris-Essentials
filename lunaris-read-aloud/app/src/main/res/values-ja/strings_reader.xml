@@ -22,4 +22,7 @@
     <plurals name="reader_minutes">
         <item quantity="other">%1$d 分</item>
     </plurals>
+    <plurals name="reader_minutes_to_end">
+        <item quantity="other">章の終わりまで %1$d 分</item>
+    </plurals>
 </resources>

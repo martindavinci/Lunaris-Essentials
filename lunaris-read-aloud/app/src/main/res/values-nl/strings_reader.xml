@@ -23,4 +23,8 @@
         <item quantity="one">%1$d min</item>
         <item quantity="other">%1$d min</item>
     </plurals>
+    <plurals name="reader_minutes_to_end">
+        <item quantity="one">%1$d min tot einde hoofdstuk</item>
+        <item quantity="other">%1$d min tot einde hoofdstuk</item>
+    </plurals>
 </resources>

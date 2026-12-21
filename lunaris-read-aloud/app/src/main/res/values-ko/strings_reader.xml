@@ -22,4 +22,7 @@
     <plurals name="reader_minutes">
         <item quantity="other">%1$d분</item>
     </plurals>
+    <plurals name="reader_minutes_to_end">
+        <item quantity="other">장 끝까지 %1$d분</item>
+    </plurals>
 </resources>
