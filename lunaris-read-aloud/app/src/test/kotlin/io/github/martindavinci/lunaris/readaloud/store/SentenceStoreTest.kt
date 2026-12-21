@@ -36,9 +36,9 @@ class SentenceStoreTest {
         val id = store.begin(record())
         store.writeSection(id, 0, "Uno", listOf(block("Prima frase."), block("Seconda.")))
         store.writeSection(id, 1, "Due", listOf(block("Terza frase.")))
-        assertThat(store.progress().first()[id]).isEqualTo(DocProgress(total = 32, done = 0, chapter = null))
+        assertThat(store.progress()[id]).isEqualTo(DocProgress(total = 32, done = 0, chapter = null))
         store.savePlace(id, Place(1, 0, 0))
-        assertThat(store.progress().first()[id]).isEqualTo(DocProgress(total = 32, done = 20, chapter = "Due"))
+        assertThat(store.progress()[id]).isEqualTo(DocProgress(total = 32, done = 20, chapter = "Due"))
     }
 
     @Test fun sectionOfARemovedDocument_isNotStored() = runBlocking<Unit> {

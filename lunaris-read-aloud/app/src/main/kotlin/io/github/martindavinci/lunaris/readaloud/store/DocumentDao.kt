@@ -38,7 +38,7 @@ interface DocumentDao {
             "(SELECT s.title FROM sections s WHERE s.docId = d.id AND s.idx = d.section) AS chapter " +
             "FROM documents d LEFT JOIN blocks b ON b.docId = d.id AND b.variant = 'original' GROUP BY d.id",
     )
-    fun progress(): Flow<List<ProgressRow>>
+    suspend fun progress(): List<ProgressRow>
 
     @Query("SELECT * FROM documents WHERE fingerprint = :fingerprint LIMIT 1")
     suspend fun byFingerprint(fingerprint: String): DocumentEntity?

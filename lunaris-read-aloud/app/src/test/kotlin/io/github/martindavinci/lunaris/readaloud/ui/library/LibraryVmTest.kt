@@ -29,7 +29,8 @@ import org.junit.Test
 class LibraryVmTest {
     private class Flag(override var docId: Long? = null) : MarkerStore
 
-    private val store = SentenceStore(FakeDocumentDao()) { 1L }
+    private val dao = FakeDocumentDao()
+    private val store = SentenceStore(dao) { 1L }
     private val controls = FakeControls()
     private val owners = ViewModelStore()
 
@@ -100,5 +101,20 @@ class LibraryVmTest {
         assertThat(state.rows.single { it.id == other }.progress).isNull()
         assertThat(state.shelf.current?.id).isEqualTo(id)
         assertThat(state.shelf.current?.chapter).isEqualTo("Uno")
+    }
+
+    @Test fun nextSentence_neitherRechecksFilesNorRecounts() = runBlocking<Unit> {
+        val id = add("Libro", "content://a/libro")
+        store.savePlace(id, Place(0, 0, 0))
+        var checks = 0
+        val vm = LibraryViewModel(store, controls, { checks++; true }, flowOf(AppSettings()), DeathMarker(Flag()), Dispatchers.Main)
+            .also { owners.put("vm", it) }
+        val before = checks to dao.progressQueries
+        store.savePlace(id, Place(0, 0, 1))
+        assertThat(vm.state.value.rows.single().id).isEqualTo(id)
+        assertThat(checks to dao.progressQueries).isEqualTo(before)
+        store.savePlace(id, Place(0, 1, 0))
+        assertThat(dao.progressQueries).isGreaterThan(before.second)
+        assertThat(checks).isEqualTo(before.first)
     }
 }

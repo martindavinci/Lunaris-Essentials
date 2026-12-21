@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -74,9 +75,21 @@ class LibraryViewModel internal constructor(
     /** Once per document started from here: the reading screen opens. */
     val openReader: SharedFlow<Unit> = _openReader.asSharedFlow()
 
-    // Checking files asks other apps' providers: never on the main thread.
-    private val rows = combine(store.documents(), store.progress(), settings) { docs, progress, s -> Triple(docs, progress, s.currentRate) }
-        .map { (docs, progress, rate) -> withContext(io) { docs.map { row(it, progress[it.id], rate) } } }
+    // The place is saved at every sentence: recount only when a document changes block or status.
+    private val progress = store.documents()
+        .map { docs -> docs.map { Triple(it.id, it.place?.let { p -> p.section to p.block }, it.status) } }
+        .distinctUntilChanged()
+        .map { withContext(io) { store.progress() } }
+
+    // Checking files asks other apps' providers: off the main thread, and only when the files listed change.
+    private val missing = store.documents()
+        .map { docs -> docs.mapNotNull { doc -> doc.uri?.let { doc.id to it } } }
+        .distinctUntilChanged()
+        .map { uris -> withContext(io) { uris.filterNot { (_, uri) -> files.exists(uri) }.map { it.first }.toSet() } }
+
+    private val rows = combine(store.documents(), progress, missing, settings) { docs, progress, missing, s ->
+        docs.map { row(it, progress[it.id], it.id in missing, s.currentRate) }
+    }
 
     val state: StateFlow<LibraryUiState> = combine(rows, controls.state, local) { rows, session, local ->
         LibraryUiState(rows, Shelf.of(rows, session.docId, clock(), zone()), session, local.languageFor, local.killed)
@@ -118,12 +131,12 @@ class LibraryViewModel internal constructor(
         _openReader.tryEmit(Unit)
     }
 
-    private fun row(doc: DocumentRecord, progress: DocProgress?, rate: Float): LibraryRow {
+    private fun row(doc: DocumentRecord, progress: DocProgress?, missing: Boolean, rate: Float): LibraryRow {
         val total = progress?.total ?: 0L
         val done = progress?.done ?: 0L
         return LibraryRow(
             id = doc.id, title = doc.title, format = doc.format, started = doc.place != null,
-            failed = doc.status is ImportStatus.Failed, missing = doc.uri?.let { !files.exists(it) } ?: false,
+            failed = doc.status is ImportStatus.Failed, missing = missing,
             progress = doc.place?.let { if (total > 0) done.toFloat() / total else 0f },
             minutesLeft = minutesLeft(total - done, rate), openedMillis = doc.openedMillis, chapter = progress?.chapter,
         )
