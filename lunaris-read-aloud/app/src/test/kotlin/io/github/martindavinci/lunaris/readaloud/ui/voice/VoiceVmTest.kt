@@ -4,7 +4,10 @@ import com.google.common.truth.Truth.assertThat
 import io.github.martindavinci.lunaris.readaloud.engine.VoiceInfo
 import io.github.martindavinci.lunaris.readaloud.engine.Voices
 import io.github.martindavinci.lunaris.readaloud.ui.ScreenTestBase
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Test
@@ -42,13 +45,16 @@ class VoiceVmTest : ScreenTestBase() {
         reading(lang = "it")
         val vm = vm()
         vm.loaded()
+        // Listen before choosing: a reader that starts while a write is under way can miss that write.
+        val saved = settings.settings.map { it.voices }.stateIn(this)
         vm.onAction(VoiceAction.Choose(Voices.itLocal))
-        withTimeout(WAIT_MS) { settings.settings.first { "it" in it.voices } }
+        withTimeout(WAIT_MS) { saved.first { "it" in it } }
         vm.onAction(VoiceAction.Choose(Voices.enLocal))
-        val saved = withTimeout(WAIT_MS) { settings.settings.first { "en" in it.voices } }.voices
-        assertThat(saved).containsExactly("it", Voices.itLocal.name, "en", Voices.enLocal.name)
+        assertThat(withTimeout(WAIT_MS) { saved.first { "en" in it } })
+            .containsExactly("it", Voices.itLocal.name, "en", Voices.enLocal.name)
         val chosen = vm.loaded { s -> s.groups.first().voices.any { it.chosen } }.groups.first().voices.single { it.chosen }
         assertThat(chosen.name).isEqualTo(Voices.itLocal.name)
+        coroutineContext.cancelChildren()
     }
 
     @Test fun networkVoice_labelledUsesInternet() {
