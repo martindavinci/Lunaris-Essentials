@@ -144,7 +144,8 @@ class ReadingMachineTest {
     @Test fun tapAfterTheEnd_playStartsFromTheTap() {
         state = state.copy(status = Status.Finished, place = Place(1, 0, 1))
         send(ReadingEvent.Tap(Place(1, 0, 0)))
-        assertThat(state.status).isEqualTo(Status.Idle)
+        // Paused, not Idle: Idle would take the notification away while the person is about to press play.
+        assertThat(state.status).isEqualTo(Status.Paused(PauseReason.USER))
         assertThat(spoken(send(ReadingEvent.Play)).first().text).isEqualTo("B1.")
     }
 

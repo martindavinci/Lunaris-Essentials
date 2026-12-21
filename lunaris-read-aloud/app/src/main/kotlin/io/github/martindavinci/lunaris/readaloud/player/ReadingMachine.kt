@@ -49,10 +49,12 @@ class ReadingMachine(private val codeWord: String) {
         return start(state.copy(failures = 0), nav, from, now)
     }
 
-    /** Moving after the end is a new start: play then starts from [place], not from the top. */
+    /** Moving after the end pauses there: play then starts from [place], not from the top, and the notification stays. */
     private fun moveTo(state: ReadingState, nav: Navigator, place: Place, now: Long) =
         if (state.isActive) start(state.copy(failures = 0), nav, place, now)
-        else state.copy(place = place, status = if (state.status == Status.Finished) Status.Idle else state.status) to listOf(SavePlace(place))
+        else state.copy(place = place, status = afterMove(state.status)) to listOf(SavePlace(place))
+
+    private fun afterMove(status: Status): Status = if (status == Status.Finished) Status.Paused(PauseReason.USER) else status
 
     private fun restartIfActive(state: ReadingState, nav: Navigator, now: Long) =
         if (state.isActive) start(state, nav, state.place, now) else state to emptyList()
