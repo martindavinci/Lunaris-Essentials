@@ -8,6 +8,7 @@ import java.nio.charset.CodingErrorAction
 /** The title of a pasted text, and whether it is written in Markdown. Ported from MochiReader's pasted.js. */
 object PasteTitle {
     private const val MOST_TITLE_CHARS = 60
+    private val QUOTES = charArrayOf('"', '\'', '“', '”', '„', '«', '»', '‘', '’')
     private val lineMarks = Regex("""^(?:\s|#{1,6}\s|>|[-*+]\s|\d{1,3}[.)]\s|\[[ xX]]\s)+""")
     private val link = Regex("""!?\[([^\]]*)]\([^)]*\)""")
     private val wordMarks = Regex("""[*_`~]{1,3}(?=\S)|(?<=\S)[*_`~]{1,3}""")
@@ -33,15 +34,17 @@ object PasteTitle {
     fun looksLikeMarkdown(text: String): Boolean = sureSigns.any { it.containsMatchIn(text) } ||
         listLine.findAll(text).count() >= ENOUGH_LINES || quoteLine.findAll(text).count() >= ENOUGH_LINES
 
-    /** The first line with words, without its marks, cut between two words if long; else [untitled]. */
+    /** The first line with words, without its marks and the quotes around it, cut between two words if long; else [untitled]. */
     fun of(text: String, untitled: String): String {
-        val line = text.lines().firstOrNull { readable.containsMatchIn(it) } ?: return untitled
-        val words = line.replace(lineMarks, "").replace(link, "$1").replace(wordMarks, "").replace(spaces, " ").trim()
-        if (words.length <= MOST_TITLE_CHARS) return words.ifEmpty { untitled }
+        val words = text.lineSequence().filter { readable.containsMatchIn(it) }.map(::clean).firstOrNull { it.isNotEmpty() } ?: return untitled
+        if (words.length <= MOST_TITLE_CHARS) return words
         val cut = words.take(MOST_TITLE_CHARS)
         val space = cut.lastIndexOf(' ')
         return (if (space > 0) cut.take(space) else cut).trim()
     }
+
+    private fun clean(line: String): String =
+        line.replace(lineMarks, "").replace(link, "$1").replace(wordMarks, "").replace(spaces, " ").trim().trim(*QUOTES).trim()
 }
 
 /** Paragraphs of a plain text: a blank line ends one, a single line break is a wrapped line. */

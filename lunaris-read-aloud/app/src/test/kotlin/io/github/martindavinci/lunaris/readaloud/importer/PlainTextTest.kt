@@ -16,6 +16,11 @@ class PlainTextTest {
         assertThat(PasteTitle.of("*** --- ***", "Senza titolo")).isEqualTo("Senza titolo")
     }
 
+    @Test fun quotesAroundTheTitle_areDropped() {
+        assertThat(PasteTitle.of("\"Il ritorno al paese di mare, capitolo 7", "Senza titolo")).isEqualTo("Il ritorno al paese di mare, capitolo 7")
+        assertThat(PasteTitle.of("«Una lettera mai spedita a nessuno»\nTesto.", "Senza titolo")).isEqualTo("Una lettera mai spedita a nessuno")
+    }
+
     @Test fun markdown_isRecognisedBySureSigns() {
         assertThat(PasteTitle.looksLikeMarkdown("# Titolo\nTesto")).isTrue()
         assertThat(PasteTitle.looksLikeMarkdown("Vedi [[Nota]] qui")).isTrue()
