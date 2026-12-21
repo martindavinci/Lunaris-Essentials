@@ -6,13 +6,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.martindavinci.lunaris.readaloud.service.DeathMarker
 import io.github.martindavinci.lunaris.readaloud.service.ReadingControls
 import io.github.martindavinci.lunaris.readaloud.service.SessionUi
+import io.github.martindavinci.lunaris.readaloud.settings.AppSettings
+import io.github.martindavinci.lunaris.readaloud.settings.SettingsStore
+import io.github.martindavinci.lunaris.readaloud.store.DocProgress
 import io.github.martindavinci.lunaris.readaloud.store.DocumentRecord
-import io.github.martindavinci.lunaris.readaloud.store.Format
 import io.github.martindavinci.lunaris.readaloud.store.ImportStatus
 import io.github.martindavinci.lunaris.readaloud.store.SentenceStore
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -25,18 +29,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** One document of the list. [missing]: its file is gone; the text stays readable, "Find" opens it again. */
-data class LibraryRow(
-    val id: Long,
-    val title: String,
-    val format: Format,
-    val started: Boolean,
-    val failed: Boolean,
-    val missing: Boolean,
-)
-
 data class LibraryUiState(
     val rows: List<LibraryRow> = emptyList(),
+    val shelf: Shelf = Shelf(),
     val session: SessionUi = SessionUi(),
     /** A document without a language that is about to be read: the person picks one first. */
     val languageFor: Long? = null,
@@ -64,11 +59,14 @@ class LibraryViewModel internal constructor(
     private val store: SentenceStore,
     private val controls: ReadingControls,
     private val files: FileCheck,
+    settings: Flow<AppSettings>,
     marker: DeathMarker,
     io: CoroutineDispatcher,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : ViewModel() {
-    @Inject constructor(store: SentenceStore, controls: ReadingControls, files: FileCheck, marker: DeathMarker) :
-        this(store, controls, files, marker, Dispatchers.IO)
+    @Inject constructor(store: SentenceStore, controls: ReadingControls, files: FileCheck, settings: SettingsStore, marker: DeathMarker) :
+        this(store, controls, files, settings.settings, marker, Dispatchers.IO)
 
     private val local = MutableStateFlow(Local(killed = marker.takeAtLaunch()))
     private val _openReader = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -77,10 +75,11 @@ class LibraryViewModel internal constructor(
     val openReader: SharedFlow<Unit> = _openReader.asSharedFlow()
 
     // Checking files asks other apps' providers: never on the main thread.
-    private val rows = store.documents().map { docs -> withContext(io) { docs.map(::row) } }
+    private val rows = combine(store.documents(), store.progress(), settings) { docs, progress, s -> Triple(docs, progress, s.currentRate) }
+        .map { (docs, progress, rate) -> withContext(io) { docs.map { row(it, progress[it.id], rate) } } }
 
     val state: StateFlow<LibraryUiState> = combine(rows, controls.state, local) { rows, session, local ->
-        LibraryUiState(rows, session, local.languageFor, local.killed)
+        LibraryUiState(rows, Shelf.of(rows, session.docId, clock(), zone()), session, local.languageFor, local.killed)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, LibraryUiState())
 
     fun onAction(action: LibraryAction) {
@@ -119,10 +118,16 @@ class LibraryViewModel internal constructor(
         _openReader.tryEmit(Unit)
     }
 
-    private fun row(doc: DocumentRecord) = LibraryRow(
-        id = doc.id, title = doc.title, format = doc.format, started = doc.place != null,
-        failed = doc.status is ImportStatus.Failed, missing = doc.uri?.let { !files.exists(it) } ?: false,
-    )
+    private fun row(doc: DocumentRecord, progress: DocProgress?, rate: Float): LibraryRow {
+        val total = progress?.total ?: 0L
+        val done = progress?.done ?: 0L
+        return LibraryRow(
+            id = doc.id, title = doc.title, format = doc.format, started = doc.place != null,
+            failed = doc.status is ImportStatus.Failed, missing = doc.uri?.let { !files.exists(it) } ?: false,
+            progress = doc.place?.let { if (total > 0) done.toFloat() / total else 0f },
+            minutesLeft = minutesLeft(total - done, rate), openedMillis = doc.openedMillis, chapter = progress?.chapter,
+        )
+    }
 
     private data class Local(val languageFor: Long? = null, val killed: Long? = null)
 }

@@ -3,14 +3,19 @@ package io.github.martindavinci.lunaris.readaloud.ui.library
 import androidx.lifecycle.ViewModelStore
 import com.google.common.truth.Truth.assertThat
 import io.github.martindavinci.lunaris.readaloud.service.DeathMarker
+import io.github.martindavinci.lunaris.readaloud.settings.AppSettings
 import io.github.martindavinci.lunaris.readaloud.service.MarkerStore
 import io.github.martindavinci.lunaris.readaloud.store.DocumentRecord
 import io.github.martindavinci.lunaris.readaloud.store.FakeDocumentDao
 import io.github.martindavinci.lunaris.readaloud.store.Format
 import io.github.martindavinci.lunaris.readaloud.store.ImportStatus
+import io.github.martindavinci.lunaris.readaloud.store.BlockKind
+import io.github.martindavinci.lunaris.readaloud.store.Place
+import io.github.martindavinci.lunaris.readaloud.store.StoredBlock
 import io.github.martindavinci.lunaris.readaloud.store.SentenceStore
 import io.github.martindavinci.lunaris.readaloud.ui.FakeControls
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -36,7 +41,8 @@ class LibraryVmTest {
     }
 
     private fun vm(gone: Set<String> = emptySet(), killed: Long? = null) =
-        LibraryViewModel(store, controls, { uri -> uri !in gone }, DeathMarker(Flag(killed)), Dispatchers.Main).also { owners.put("vm", it) }
+        LibraryViewModel(store, controls, { uri -> uri !in gone }, flowOf(AppSettings()), DeathMarker(Flag(killed)), Dispatchers.Main)
+            .also { owners.put("vm", it) }
 
     private fun add(title: String, uri: String?, lang: String? = "it") = runBlocking {
         store.begin(DocumentRecord(title = title, format = Format.TEXT, uri = uri, privateFile = null,
@@ -81,5 +87,18 @@ class LibraryVmTest {
         val vm = vm()
         vm.onAction(LibraryAction.Remove(id))
         assertThat(vm.state.value.rows).isEmpty()
+    }
+
+    @Test fun startedDocument_showsItsShareAndBecomesCurrent() = runBlocking<Unit> {
+        val id = add("Libro", null)
+        val other = add("Nuovo", null)
+        val blocks = listOf("Prima frase.", "Altra frase.").map { StoredBlock(BlockKind.PARAGRAPH, 0, it, listOf(it.indices), anchor = "0") }
+        store.writeSection(id, 0, "Uno", blocks)
+        store.savePlace(id, Place(0, 1, 0))
+        val state = vm().state.value
+        assertThat(state.rows.single { it.id == id }.progress).isWithin(1e-4f).of(0.5f)
+        assertThat(state.rows.single { it.id == other }.progress).isNull()
+        assertThat(state.shelf.current?.id).isEqualTo(id)
+        assertThat(state.shelf.current?.chapter).isEqualTo("Uno")
     }
 }

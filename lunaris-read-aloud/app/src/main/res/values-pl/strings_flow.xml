@@ -1,21 +1,18 @@
 <resources>
     <string name="library_open">Otwórz dokument</string>
     <string name="library_paste">Wklej</string>
-    <string name="library_recent">Ostatnie</string>
     <string name="library_empty_share">Albo wklej skopiowany tekst lub udostępnij go z innej aplikacji do „Lunaris Read Aloud”.</string>
     <string name="library_remove">Usuń</string>
     <string name="library_remove_question">Usunąć „%1$s” z listy?</string>
     <string name="library_find">Znajdź</string>
     <string name="library_failed">Nie udało się odczytać</string>
     <string name="library_missing">Plik został przeniesiony lub usunięty</string>
-    <string name="library_started">Wznowi od miejsca, w którym skończono</string>
     <string name="library_not_started">Nierozpoczęte</string>
     <string name="library_killed">Android zatrzymał czytanie. Możesz wznowić od zdania, na którym skończono.</string>
     <string name="library_resume">Wznów</string>
     <string name="close">Zamknij</string>
     <string name="got_it">Rozumiem</string>
     <string name="untitled">Bez tytułu</string>
-    <string name="format_text">TEKST</string>
     <string name="player_play">Czytaj</string>
     <string name="player_pause">Wstrzymaj</string>
     <string name="language_question">W jakim języku jest ten tekst?</string>
@@ -70,4 +67,13 @@
         <item quantity="many">około %1$d min przy %2$s</item>
         <item quantity="other">około %1$d min przy %2$s</item>
     </plurals>
+    <string name="library_continue">Kontynuuj</string>
+    <string name="library_today">Dzisiaj</string>
+    <string name="library_earlier">Wcześniej</string>
+    <string name="library_opened_today">dzisiaj, %1$s</string>
+    <string name="library_opened_yesterday">wczoraj</string>
+    <string name="library_hours_minutes">%1$d h %2$d min</string>
+    <string name="library_left_to_end">%1$s do końca</string>
+    <string name="kind_pasted">Wklejony</string>
+    <string name="kind_text">Tekst</string>
 </resources>

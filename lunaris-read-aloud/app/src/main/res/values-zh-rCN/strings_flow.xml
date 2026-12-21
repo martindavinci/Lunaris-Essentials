@@ -1,21 +1,18 @@
 <resources>
     <string name="library_open">打开文档</string>
     <string name="library_paste">粘贴</string>
-    <string name="library_recent">最近</string>
     <string name="library_empty_share">或粘贴复制的文本，或从其他应用通过“Lunaris Read Aloud”分享。</string>
     <string name="library_remove">移除</string>
     <string name="library_remove_question">要从列表中移除“%1$s”吗？</string>
     <string name="library_find">查找</string>
     <string name="library_failed">无法读取</string>
     <string name="library_missing">文件已被移动或删除</string>
-    <string name="library_started">从上次停下处继续</string>
     <string name="library_not_started">未开始</string>
     <string name="library_killed">Android 停止了朗读。你可以从读到的句子继续。</string>
     <string name="library_resume">继续</string>
     <string name="close">关闭</string>
     <string name="got_it">知道了</string>
     <string name="untitled">无标题</string>
-    <string name="format_text">文本</string>
     <string name="player_play">朗读</string>
     <string name="player_pause">暂停</string>
     <string name="language_question">这段文本是什么语言？</string>
@@ -67,4 +64,13 @@
     <plurals name="incoming_minutes">
         <item quantity="other">以 %2$s 约 %1$d 分钟</item>
     </plurals>
+    <string name="library_continue">继续</string>
+    <string name="library_today">今天</string>
+    <string name="library_earlier">更早</string>
+    <string name="library_opened_today">今天 %1$s</string>
+    <string name="library_opened_yesterday">昨天</string>
+    <string name="library_hours_minutes">%1$d小时%2$d分钟</string>
+    <string name="library_left_to_end">剩余 %1$s</string>
+    <string name="kind_pasted">已粘贴</string>
+    <string name="kind_text">文本</string>
 </resources>

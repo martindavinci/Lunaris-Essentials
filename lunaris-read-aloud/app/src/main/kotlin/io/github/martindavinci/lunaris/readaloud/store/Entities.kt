@@ -68,3 +68,6 @@ data class BookmarkEntity(
     val text: String,
     val createdMillis: Long,
 )
+
+/** One row of [DocumentDao.progress]. */
+data class ProgressRow(val docId: Long, val total: Long, val done: Long, val chapter: String?)

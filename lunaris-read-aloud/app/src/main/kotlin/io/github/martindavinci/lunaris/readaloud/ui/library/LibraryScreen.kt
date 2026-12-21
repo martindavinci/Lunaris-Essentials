@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -49,6 +47,7 @@ private val IconCorner = 8.dp
 private val BarPadding = 16.dp
 private val EmptyPadding = 32.dp
 private val ButtonSpacing = 12.dp
+private const val DAY = 86_400_000L
 
 /** What the picker offers: text, Markdown, EPUB, PDF, and files whose type the phone does not know. */
 private val PICKER_TYPES = arrayOf(
@@ -88,20 +87,7 @@ internal fun LibraryScreen(
         if (state.rows.isEmpty()) {
             Empty(Modifier.weight(1f))
         } else {
-            Text(
-                stringResource(R.string.library_recent),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = BarPadding),
-            )
-            LazyColumn(Modifier.weight(1f)) {
-                items(state.rows, key = { it.id }) { row ->
-                    LibraryRowItem(row, { onAction(LibraryAction.Play(row.id)) }, { removing = row }, onPick)
-                }
-            }
-        }
-        if (state.session.docId != null) {
-            MiniPlayer(state.session, onPlayPause = { onAction(LibraryAction.PlayPause) }, onOpen = onOpenReader)
+            ShelfList(state, onAction, onPick, onOpenReader, Modifier.weight(1f)) { removing = it }
         }
     }
     state.languageFor?.let { id ->
@@ -149,12 +135,14 @@ private fun Empty(modifier: Modifier) {
 @Preview
 @Composable
 private fun LibraryScreenPreview() {
+    val now = System.currentTimeMillis()
     val rows = listOf(
-        LibraryRow(1, "La casa sul faro", Format.EPUB, started = true, failed = false, missing = false),
-        LibraryRow(2, "Capitolo 12, tradotto", Format.PASTED, started = false, failed = false, missing = false),
-        LibraryRow(3, "Contratto affitto.pdf", Format.PDF, started = true, failed = false, missing = true),
+        LibraryRow(1, "La casa sul faro", Format.EPUB, true, false, false, 0.63f, 130, now, "Capitolo 7 · Il ritorno"),
+        LibraryRow(2, "Capitolo 12, tradotto", Format.PASTED, false, false, false, null, 6, now),
+        LibraryRow(3, "Contratto affitto.pdf", Format.PDF, true, false, true, 0.2f, 40, now - DAY),
     )
-    LunarisReadAloudTheme { Surface { LibraryScreen(LibraryUiState(rows = rows), {}, {}, {}, {}, {}) } }
+    val shelf = Shelf.of(rows, null, now, java.time.ZoneId.systemDefault())
+    LunarisReadAloudTheme { Surface { LibraryScreen(LibraryUiState(rows = rows, shelf = shelf), {}, {}, {}, {}, {}) } }
 }
 
 @Preview

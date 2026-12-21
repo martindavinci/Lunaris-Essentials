@@ -46,6 +46,9 @@ data class DocumentRecord(
     val openedMillis: Long = 0,
 )
 
+/** How long a document is and how much of it is behind the voice, in characters; [chapter] is the title where it stands. */
+data class DocProgress(val total: Long, val done: Long, val chapter: String?)
+
 data class SectionInfo(val index: Int, val title: String?)
 
 data class SearchHit(val place: Place, val text: String)

@@ -34,6 +34,15 @@ class FakeDocumentDao : DocumentDao {
 
     override fun documents(): Flow<List<DocumentEntity>> = docs.map { all -> all.values.sortedByDescending { it.openedMillis } }
 
+    override fun progress(): Flow<List<ProgressRow>> = docs.map { all ->
+        all.values.map { d ->
+            val own = blocks.filter { it.docId == d.id && it.variant == StoredBlock.ORIGINAL }
+            val done = own.filter { it.section < d.section || (it.section == d.section && it.idx < d.block) }
+            val chapter = sections.firstOrNull { it.docId == d.id && it.idx == d.section }?.title
+            ProgressRow(d.id, own.sumOf { it.text.length.toLong() }, done.sumOf { it.text.length.toLong() }, chapter)
+        }
+    }
+
     override suspend fun byFingerprint(fingerprint: String) = docs.value.values.firstOrNull { it.fingerprint == fingerprint }
 
     override suspend fun deleteDocument(id: Long) {

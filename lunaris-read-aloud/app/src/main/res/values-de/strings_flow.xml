@@ -1,21 +1,18 @@
 <resources>
     <string name="library_open">Dokument öffnen</string>
     <string name="library_paste">Einfügen</string>
-    <string name="library_recent">Zuletzt</string>
     <string name="library_empty_share">Oder füge kopierten Text ein oder teile ihn aus einer anderen App mit „Lunaris Read Aloud“.</string>
     <string name="library_remove">Entfernen</string>
     <string name="library_remove_question">„%1$s“ aus der Liste entfernen?</string>
     <string name="library_find">Suchen</string>
     <string name="library_failed">Konnte nicht gelesen werden</string>
     <string name="library_missing">Die Datei wurde verschoben oder gelöscht</string>
-    <string name="library_started">Geht dort weiter, wo du aufgehört hast</string>
     <string name="library_not_started">Noch nicht begonnen</string>
     <string name="library_killed">Android hat das Vorlesen beendet. Du kannst beim erreichten Satz weitermachen.</string>
     <string name="library_resume">Fortsetzen</string>
     <string name="close">Schließen</string>
     <string name="got_it">Verstanden</string>
     <string name="untitled">Ohne Titel</string>
-    <string name="format_text">TEXT</string>
     <string name="player_play">Vorlesen</string>
     <string name="player_pause">Pause</string>
     <string name="language_question">In welcher Sprache ist dieser Text?</string>
@@ -68,4 +65,13 @@
         <item quantity="one">etwa %1$d Min. bei %2$s</item>
         <item quantity="other">etwa %1$d Min. bei %2$s</item>
     </plurals>
+    <string name="library_continue">Weiterlesen</string>
+    <string name="library_today">Heute</string>
+    <string name="library_earlier">Früher</string>
+    <string name="library_opened_today">heute, %1$s</string>
+    <string name="library_opened_yesterday">gestern</string>
+    <string name="library_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="library_left_to_end">noch %1$s</string>
+    <string name="kind_pasted">Eingefügt</string>
+    <string name="kind_text">Text</string>
 </resources>

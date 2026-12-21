@@ -1,21 +1,18 @@
 <resources>
     <string name="library_open">Document openen</string>
     <string name="library_paste">Plakken</string>
-    <string name="library_recent">Recent</string>
     <string name="library_empty_share">Of plak gekopieerde tekst, of deel hem vanuit een andere app met ‘Lunaris Read Aloud’.</string>
     <string name="library_remove">Verwijderen</string>
     <string name="library_remove_question">‘%1$s’ uit de lijst verwijderen?</string>
     <string name="library_find">Zoeken</string>
     <string name="library_failed">Kon niet worden gelezen</string>
     <string name="library_missing">Het bestand is verplaatst of verwijderd</string>
-    <string name="library_started">Gaat verder waar je stopte</string>
     <string name="library_not_started">Nog niet begonnen</string>
     <string name="library_killed">Android heeft het voorlezen gestopt. Je kunt verdergaan bij de zin waar je was.</string>
     <string name="library_resume">Hervatten</string>
     <string name="close">Sluiten</string>
     <string name="got_it">Begrepen</string>
     <string name="untitled">Zonder titel</string>
-    <string name="format_text">TEKST</string>
     <string name="player_play">Voorlezen</string>
     <string name="player_pause">Pauzeren</string>
     <string name="language_question">In welke taal is deze tekst?</string>
@@ -68,4 +65,13 @@
         <item quantity="one">ongeveer %1$d min op %2$s</item>
         <item quantity="other">ongeveer %1$d min op %2$s</item>
     </plurals>
+    <string name="library_continue">Verder lezen</string>
+    <string name="library_today">Vandaag</string>
+    <string name="library_earlier">Eerder</string>
+    <string name="library_opened_today">vandaag, %1$s</string>
+    <string name="library_opened_yesterday">gisteren</string>
+    <string name="library_hours_minutes">%1$d u %2$d min</string>
+    <string name="library_left_to_end">nog %1$s</string>
+    <string name="kind_pasted">Geplakt</string>
+    <string name="kind_text">Tekst</string>
 </resources>

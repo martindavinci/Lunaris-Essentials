@@ -30,6 +30,16 @@ interface DocumentDao {
     @Query("SELECT * FROM documents ORDER BY openedMillis DESC")
     fun documents(): Flow<List<DocumentEntity>>
 
+    /** Per document: its characters, those of the blocks before its place, and the title of the section it is in. */
+    @Query(
+        "SELECT d.id AS docId, COALESCE(SUM(LENGTH(b.text)), 0) AS total, " +
+            "COALESCE(SUM(CASE WHEN b.section < d.section OR (b.section = d.section AND b.idx < d.block) " +
+            "THEN LENGTH(b.text) ELSE 0 END), 0) AS done, " +
+            "(SELECT s.title FROM sections s WHERE s.docId = d.id AND s.idx = d.section) AS chapter " +
+            "FROM documents d LEFT JOIN blocks b ON b.docId = d.id AND b.variant = 'original' GROUP BY d.id",
+    )
+    fun progress(): Flow<List<ProgressRow>>
+
     @Query("SELECT * FROM documents WHERE fingerprint = :fingerprint LIMIT 1")
     suspend fun byFingerprint(fingerprint: String): DocumentEntity?
 

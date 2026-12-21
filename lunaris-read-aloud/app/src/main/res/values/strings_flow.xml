@@ -1,21 +1,18 @@
 <resources>
     <string name="library_open">Open a document</string>
     <string name="library_paste">Paste</string>
-    <string name="library_recent">Recent</string>
     <string name="library_empty_share">Or paste copied text, or share it from another app with “Lunaris Read Aloud”.</string>
     <string name="library_remove">Remove</string>
     <string name="library_remove_question">Remove “%1$s” from the list?</string>
     <string name="library_find">Find</string>
     <string name="library_failed">Could not be read</string>
     <string name="library_missing">The file was moved or deleted</string>
-    <string name="library_started">Resumes where you stopped</string>
     <string name="library_not_started">Not started</string>
     <string name="library_killed">Android stopped the reading. You can resume from the sentence you reached.</string>
     <string name="library_resume">Resume</string>
     <string name="close">Close</string>
     <string name="got_it">Got it</string>
     <string name="untitled">Untitled</string>
-    <string name="format_text">TEXT</string>
     <string name="player_play">Play</string>
     <string name="player_pause">Pause</string>
     <string name="language_question">Which language is this text in?</string>
@@ -68,4 +65,16 @@
         <item quantity="one">about %1$d min at %2$s</item>
         <item quantity="other">about %1$d min at %2$s</item>
     </plurals>
+    <string name="library_continue">Continue</string>
+    <string name="library_today">Today</string>
+    <string name="library_earlier">Earlier</string>
+    <string name="library_opened_today">today, %1$s</string>
+    <string name="library_opened_yesterday">yesterday</string>
+    <string name="library_hours_minutes">%1$d h %2$d min</string>
+    <string name="library_left_to_end">%1$s to the end</string>
+    <string name="kind_pasted">Pasted</string>
+    <string name="kind_text">Text</string>
+    <string name="kind_markdown" translatable="false">Markdown</string>
+    <string name="kind_epub" translatable="false">EPUB</string>
+    <string name="kind_pdf" translatable="false">PDF</string>
 </resources>

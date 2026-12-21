@@ -1,21 +1,18 @@
 <resources>
     <string name="library_open">ドキュメントを開く</string>
     <string name="library_paste">貼り付け</string>
-    <string name="library_recent">最近</string>
     <string name="library_empty_share">コピーしたテキストを貼り付けるか、他のアプリから「Lunaris Read Aloud」で共有してください。</string>
     <string name="library_remove">削除</string>
     <string name="library_remove_question">「%1$s」をリストから削除しますか？</string>
     <string name="library_find">探す</string>
     <string name="library_failed">読み込めませんでした</string>
     <string name="library_missing">ファイルが移動または削除されました</string>
-    <string name="library_started">前回の続きから</string>
     <string name="library_not_started">未読</string>
     <string name="library_killed">Android が読み上げを停止しました。到達した文から再開できます。</string>
     <string name="library_resume">再開</string>
     <string name="close">閉じる</string>
     <string name="got_it">OK</string>
     <string name="untitled">無題</string>
-    <string name="format_text">テキスト</string>
     <string name="player_play">再生</string>
     <string name="player_pause">一時停止</string>
     <string name="language_question">このテキストは何語ですか？</string>
@@ -67,4 +64,13 @@
     <plurals name="incoming_minutes">
         <item quantity="other">%2$s で約 %1$d 分</item>
     </plurals>
+    <string name="library_continue">続きを読む</string>
+    <string name="library_today">今日</string>
+    <string name="library_earlier">それ以前</string>
+    <string name="library_opened_today">今日 %1$s</string>
+    <string name="library_opened_yesterday">昨日</string>
+    <string name="library_hours_minutes">%1$d時間%2$d分</string>
+    <string name="library_left_to_end">残り %1$s</string>
+    <string name="kind_pasted">貼り付け</string>
+    <string name="kind_text">テキスト</string>
 </resources>

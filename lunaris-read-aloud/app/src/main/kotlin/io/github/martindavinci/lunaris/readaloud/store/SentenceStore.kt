@@ -18,6 +18,10 @@ class SentenceStore internal constructor(private val dao: DocumentDao, private v
 
     fun documents(): Flow<List<DocumentRecord>> = dao.documents().map { rows -> rows.map(StoreCodec::record) }
 
+    /** How far each document is, by id; it follows the places as they are saved. */
+    fun progress(): Flow<Map<Long, DocProgress>> =
+        dao.progress().map { rows -> rows.associate { it.docId to DocProgress(it.total, it.done, it.chapter) } }
+
     suspend fun document(id: Long): DocumentRecord? = dao.document(id)?.let(StoreCodec::record)
 
     suspend fun findByFingerprint(fingerprint: String): DocumentRecord? =

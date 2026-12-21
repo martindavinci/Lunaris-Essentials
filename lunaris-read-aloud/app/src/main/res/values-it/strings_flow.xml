@@ -1,21 +1,18 @@
 <resources>
     <string name="library_open">Apri un documento</string>
     <string name="library_paste">Incolla</string>
-    <string name="library_recent">Recenti</string>
     <string name="library_empty_share">Oppure incolla un testo copiato, o condividilo da un\'altra app con «Lunaris Read Aloud».</string>
     <string name="library_remove">Rimuovi</string>
     <string name="library_remove_question">Rimuovere «%1$s» dall\'elenco?</string>
     <string name="library_find">Trova</string>
     <string name="library_failed">Non è stato possibile leggerlo</string>
     <string name="library_missing">Il file è stato spostato o cancellato</string>
-    <string name="library_started">Riprende da dove eri</string>
     <string name="library_not_started">Da iniziare</string>
     <string name="library_killed">Android ha fermato la lettura. Puoi riprendere dalla frase a cui eri arrivato.</string>
     <string name="library_resume">Riprendi</string>
     <string name="close">Chiudi</string>
     <string name="got_it">Ho capito</string>
     <string name="untitled">Senza titolo</string>
-    <string name="format_text">TESTO</string>
     <string name="player_play">Leggi</string>
     <string name="player_pause">Pausa</string>
     <string name="language_question">In che lingua è questo testo?</string>
@@ -69,4 +66,13 @@
         <item quantity="many">circa %1$d min a %2$s</item>
         <item quantity="other">circa %1$d min a %2$s</item>
     </plurals>
+    <string name="library_continue">Continua</string>
+    <string name="library_today">Oggi</string>
+    <string name="library_earlier">Prima</string>
+    <string name="library_opened_today">oggi, %1$s</string>
+    <string name="library_opened_yesterday">ieri</string>
+    <string name="library_hours_minutes">%1$d h %2$d min</string>
+    <string name="library_left_to_end">%1$s alla fine</string>
+    <string name="kind_pasted">Incollato</string>
+    <string name="kind_text">Testo</string>
 </resources>
