@@ -15,8 +15,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/library.webp" width="32%" alt="The first screen: Open a document, Paste, the recent documents with their format and where they stopped, and the book being read at the bottom">
-  <img src="docs/screenshots/reader.webp" width="32%" alt="A chapter of a book with the sentence being read highlighted, and below it the chapter, the sentence count, the speed and Pause">
+  <img src="docs/screenshots/library.webp" width="32%" alt="The first screen: Open a document, Paste, the book to continue with its chapter, progress and play, and below it the documents opened today with their kind, time left and how far they are">
+  <img src="docs/screenshots/reader.webp" width="32%" alt="A chapter of a book with the sentence being read highlighted, and below it the player bar: the chapter, a progress line, the sentence count and time to the chapter end, previous chapter and sentence, Pause in the middle, next sentence and Boost">
   <img src="docs/screenshots/player.webp" width="32%" alt="The player: previous and next chapter and sentence, the normal and the Boost speed, the sleep timer, the voices and Stop reading">
 </p>
 <p align="center">
@@ -26,7 +26,7 @@
 </p>
 <p align="center">
   <img src="docs/screenshots/notification.webp" width="32%" alt="The media control in the notification shade: title, chapter, previous, pause, next, Boost and Stop">
-  <img src="docs/screenshots/settings.webp" width="32%" alt="The settings: speeds, audio mode, voices, code and formulas, stop at the end of the chapter, battery limits, the alarm and the log of why the reading stopped">
+  <img src="docs/screenshots/settings.webp" width="32%" alt="The settings: speeds, audio mode, voices, code and formulas, stop at the end of the chapter, follow the voice at each paragraph, battery limits and the alarm">
 </p>
 
 ## Download
@@ -48,6 +48,7 @@ other Lunaris apps publish their releases here too.
 - Open a file with the picker or with "Open with" from another app: EPUB, PDF, Markdown and plain text
 - Paste, or share text from any app: it is read at once, or, while something else is being read, you choose between
   reading it now and keeping it for later
+- The first screen shows the book to continue, then every document with how far it is and how long is left
 - Every document is turned into sentences once, when it comes in. The voice reads from that, never from the original
   file, and a long book can be listened to while the rest of it is still being read in
 
@@ -55,7 +56,10 @@ other Lunaris apps publish their releases here too.
 - Reading goes on with the screen off and with the app closed, with play, pause, previous and next sentence, Boost and
   Stop in the notification and on headphones
 - Speeds from 0.5x to 4x, and a second speed, Boost, a tap away: in the reader and in the notification
-- The sentence being read is highlighted and the text follows it; scroll away and "Back to the voice" brings you back
+- The sentence being read is highlighted and the text follows it; scroll away and it comes back to the voice at the
+  next paragraph, or at once with "Back to the voice"
+- The bar under the text has previous chapter and sentence, play in the middle, next sentence and Boost; pull it up or
+  tap it for the whole player
 - Tap a sentence: while the voice reads it jumps there, while it is paused that is where it will start
 - Next and previous sentence or chapter, contents, bookmarks with Undo, and search with or without accents
 - A sleep timer (15, 30 or 60 minutes, or the end of the chapter); it counts only while the voice reads
