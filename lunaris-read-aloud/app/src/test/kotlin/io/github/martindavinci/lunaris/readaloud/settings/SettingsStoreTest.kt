@@ -29,7 +29,7 @@ class SettingsStoreTest {
         val settings = store.settings.first()
         assertThat(settings).isEqualTo(AppSettings())
         assertThat(settings.normalRate).isEqualTo(1.0f)
-        assertThat(settings.boostRate).isEqualTo(3.0f)
+        assertThat(settings.boostRate).isEqualTo(2.5f)
         assertThat(settings.boostOn).isFalse()
         assertThat(settings.audioMode).isEqualTo(AudioMode.PREPARED)
         assertThat(settings.alarmOnFailure).isTrue()

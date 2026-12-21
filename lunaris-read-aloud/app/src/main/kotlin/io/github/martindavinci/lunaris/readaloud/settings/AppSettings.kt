@@ -29,6 +29,6 @@ data class AppSettings(
         const val MIN_RATE = 0.5f
         const val MAX_RATE = 4.0f
         const val DEFAULT_NORMAL_RATE = 1.0f
-        const val DEFAULT_BOOST_RATE = 3.0f
+        const val DEFAULT_BOOST_RATE = 2.5f
     }
 }
