@@ -78,6 +78,11 @@ private const val DARK_LUMINANCE = 0.5f
 val ColorScheme.sentence: Color get() = if (background.luminance() < DARK_LUMINANCE) ReadSentence else ReadLightSentence
 val ColorScheme.onSentence: Color get() = if (background.luminance() < DARK_LUMINANCE) ReadOnSentence else ReadLightOnSentence
 
+/** The player bar under the text, its progress track and its quieter text and icons. */
+val ColorScheme.readerBar: Color get() = if (background.luminance() < DARK_LUMINANCE) ReadBar else ReadLightBar
+val ColorScheme.readerBarTrack: Color get() = if (background.luminance() < DARK_LUMINANCE) ReadBarTrack else ReadLightBarTrack
+val ColorScheme.onReaderBarSoft: Color get() = if (background.luminance() < DARK_LUMINANCE) ReadOnBarSoft else ReadLightOnBarSoft
+
 
 @Composable
 fun ThemeMode.isDark(): Boolean = when (this) {

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.martindavinci.lunaris.readaloud.R
@@ -104,4 +106,9 @@ private fun Transport(reading: Boolean, onAction: (ReaderAction) -> Unit) {
         Move(Icons.AutoMirrored.Filled.KeyboardArrowRight, R.string.player_next_sentence) { onAction(ReaderAction.Skip(Step.SENTENCE, forward = true)) }
         Move(Icons.Filled.SkipNext, R.string.player_next_chapter) { onAction(ReaderAction.Skip(Step.SECTION, forward = true)) }
     }
+}
+
+@Composable
+private fun Move(icon: ImageVector, label: Int, onClick: () -> Unit) {
+    IconButton(onClick = onClick) { Icon(icon, contentDescription = stringResource(label)) }
 }

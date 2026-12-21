@@ -27,6 +27,14 @@ val ReadOnSentence = Color(0xFFF6F1FC)
 val ReadLightSentence = Color(0xFFE6DAFB)
 val ReadLightOnSentence = Color(0xFF171A1F)
 
+// The player bar under the text: graphite with a touch of violet, apart from the page.
+val ReadBar = Color(0xFF272038)
+val ReadBarTrack = Color(0xFF3D3354)
+val ReadOnBarSoft = Color(0xFFB6ADC9)
+val ReadLightBar = Color(0xFFECE5F8)
+val ReadLightBarTrack = Color(0xFFD5CAEC)
+val ReadLightOnBarSoft = Color(0xFF574E6A)
+
 // Borders of controls: 3:1 on the background, as WCAG asks for what can be touched.
 val ReadControlBorder = Color(0xFF78808C)
 val ReadLightControlBorder = Color(0xFF7E8691)

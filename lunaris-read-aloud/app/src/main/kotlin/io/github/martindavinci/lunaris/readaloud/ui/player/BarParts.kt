@@ -15,19 +15,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.github.martindavinci.lunaris.readaloud.R
 import io.github.martindavinci.lunaris.readaloud.ui.library.rateLabel
+import io.github.martindavinci.lunaris.readaloud.ui.theme.onReaderBarSoft
+import io.github.martindavinci.lunaris.readaloud.ui.theme.readerBarTrack
 
 internal val BarRadius = 20.dp
-internal val HandleTop = 6.dp
-private val ProgressHeight = 4.dp
+internal val HandleTop = 7.dp
+private val ProgressHeight = 4.5.dp
 private val ProgressShape = RoundedCornerShape(2.dp)
-private val HandleWidth = 36.dp
+private val HandleWidth = 40.dp
 private val HandleHeight = 4.dp
 private val HandleShape = RoundedCornerShape(2.dp)
 private const val HANDLE_ALPHA = 0.6f
-private val BoltSize = 18.dp
+private val BoltSize = 20.dp
+private val ChipHeight = 35.dp
+
+/** The bar is drawn 10% larger than the Material defaults, for reading at arm's length. */
+internal const val BAR_SCALE = 1.1f
 
 /** How far the voice is in the chapter, 0 to 1. [sentence] counts from 1. */
 internal fun chapterProgress(sentence: Int, sentences: Int): Float =
@@ -38,7 +45,7 @@ internal fun chapterProgress(sentence: Int, sentences: Int): Float =
 internal fun ChapterLine(progress: Float, modifier: Modifier = Modifier) {
     Box(
         modifier.padding(start = BarRadius, end = BarRadius).fillMaxWidth().height(ProgressHeight)
-            .background(MaterialTheme.colorScheme.outlineVariant, ProgressShape),
+            .background(MaterialTheme.colorScheme.readerBarTrack, ProgressShape),
     ) {
         Box(Modifier.fillMaxWidth(progress).height(ProgressHeight).background(MaterialTheme.colorScheme.primary, ProgressShape))
     }
@@ -49,7 +56,7 @@ internal fun ChapterLine(progress: Float, modifier: Modifier = Modifier) {
 internal fun Handle(modifier: Modifier) {
     Box(
         modifier.size(HandleWidth, HandleHeight)
-            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = HANDLE_ALPHA), HandleShape),
+            .background(MaterialTheme.colorScheme.onReaderBarSoft.copy(alpha = HANDLE_ALPHA), HandleShape),
     )
 }
 
@@ -59,7 +66,8 @@ internal fun BoostChip(on: Boolean, rate: Float, onToggle: () -> Unit) {
     FilterChip(
         selected = on,
         onClick = onToggle,
-        label = { Text(rateLabel(rate)) },
+        modifier = Modifier.height(ChipHeight),
+        label = { Text(rateLabel(rate), style = MaterialTheme.typography.labelLarge.scaled()) },
         leadingIcon = {
             Icon(
                 painterResource(if (on) R.drawable.ic_boost_on else R.drawable.ic_boost),
@@ -69,3 +77,6 @@ internal fun BoostChip(on: Boolean, rate: Float, onToggle: () -> Unit) {
         },
     )
 }
+
+/** [this] at the bar's size. */
+internal fun TextStyle.scaled(): TextStyle = copy(fontSize = fontSize * BAR_SCALE)

@@ -51,8 +51,8 @@ import io.github.martindavinci.lunaris.readaloud.ui.player.ReaderBar
 import io.github.martindavinci.lunaris.readaloud.ui.theme.LunarisReadAloudTheme
 import kotlinx.coroutines.launch
 
-private val BarSpace = 176.dp
-private val ChipLift = 168.dp
+private val BarSpace = 196.dp
+private val ChipLift = 188.dp
 
 @Composable
 fun ReaderRoute(onBack: () -> Unit, onOpenVoice: () -> Unit, onOpenContents: () -> Unit, onOpenSearch: () -> Unit) {
